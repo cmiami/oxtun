@@ -1,12 +1,10 @@
 name: CI
 
-# Builds and tests only, with the same make targets as a local run. Nothing is
-# signed or published here: releases are made on the owner's Mac with
-# Scripts/release.sh.
+# Builds and tests only, with the same make targets as a local run. Runs only
+# when started by hand (Actions > CI > Run workflow); builds and releases are
+# made on a Mac with Scripts/release.sh.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

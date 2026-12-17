@@ -283,8 +283,8 @@ new release's `Sparkle-for-Swift-Package-Manager.zip`.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, on a
-macOS runner with Xcode 27 and stable Rust. It runs `make test` and
+`.github/workflows/ci.yml` runs only when started by hand (Actions › CI › Run
+workflow), on a macOS runner with Xcode 27 and stable Rust. It runs `make test` and
 `make build`: the same targets as a local run.
 Nothing in CI is signed, notarized or published, and it has no secrets.
 
