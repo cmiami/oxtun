@@ -305,8 +305,8 @@ profile() {
         || die "$1 is not a profile for $2 of the team in Config/Local.xcconfig"
     [[ "$($pb -c 'Print :ProvisionsAllDevices' "$decoded" 2>/dev/null)" == true ]] \
         || die "$1 is not a Developer ID profile (it is tied to registered devices)"
-    $pb -c 'Print :Entitlements:com.apple.developer.networking.networkextension' "$decoded" 2>/dev/null \
-        | grep -q 'packet-tunnel-provider-systemextension' \
+    grep -q 'packet-tunnel-provider-systemextension' \
+        <<<"$($pb -c 'Print :Entitlements:com.apple.developer.networking.networkextension' "$decoded" 2>/dev/null)" \
         || die "$1 does not allow packet-tunnel-provider-systemextension (Network Extensions capability, Developer ID)"
     [[ "$(plutil -extract ExpirationDate raw -o - "$decoded")" > "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ]] || die "$1 has expired"
     if [[ "$2" == "$APP_ID" ]]; then
@@ -368,7 +368,7 @@ check_code "$APP" "$WORK/app.entitlements"
 # Nothing with code in it was left out of the list above.
 while IFS= read -r f; do
     codesign --verify --strict "$f" 2>/dev/null || die "a Mach-O file is not validly signed: ${f#"$WORK/stage/"}"
-    [[ "$MODE" == unsigned ]] || codesign --display --verbose=2 "$f" 2>&1 | grep -q "^TeamIdentifier=$TEAM\$" \
+    [[ "$MODE" == unsigned ]] || grep -q "^TeamIdentifier=$TEAM\$" <<<"$(codesign --display --verbose=2 "$f" 2>&1)" \
         || die "a Mach-O file kept someone else's signature: ${f#"$WORK/stage/"}"
 done <"$WORK/macho.txt"
 echo "signed inside-out, hardened runtime, entitlements as configured; codesign --verify --deep --strict: ok"
