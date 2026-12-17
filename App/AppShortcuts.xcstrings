@@ -1,0 +1,366 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Connect ${tunnel} with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${tunnel} mit ${applicationName} verbinden",
+              "Einen Tunnel mit ${applicationName} verbinden"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Connect ${tunnel} with ${applicationName}",
+              "Connect a tunnel with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Conectar ${tunnel} con ${applicationName}",
+              "Conectar un túnel con ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Conectar ${tunnel} con ${applicationName}",
+              "Conectar un túnel con ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Connecter ${tunnel} avec ${applicationName}",
+              "Connecter un tunnel avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で${tunnel}を接続",
+              "${applicationName}でトンネルを接続"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 ${tunnel}에 연결",
+              "${applicationName}에서 터널에 연결"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Conectar ${tunnel} com ${applicationName}",
+              "Conectar um túnel com ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Подключиться к туннелю ${tunnel} в приложении ${applicationName}",
+              "Подключиться к туннелю в приложении ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}连接${tunnel}",
+              "用${applicationName}连接隧道"
+            ]
+          }
+        }
+      }
+    },
+    "Disconnect ${tunnel} with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${tunnel} mit ${applicationName} trennen",
+              "Einen Tunnel mit ${applicationName} trennen"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Disconnect ${tunnel} with ${applicationName}",
+              "Disconnect a tunnel with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Desconectar ${tunnel} con ${applicationName}",
+              "Desconectar un túnel con ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Desconectar ${tunnel} con ${applicationName}",
+              "Desconectar un túnel con ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Déconnecter ${tunnel} avec ${applicationName}",
+              "Déconnecter un tunnel avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で${tunnel}を接続解除",
+              "${applicationName}でトンネルを接続解除"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 ${tunnel} 연결 해제",
+              "${applicationName}에서 터널 연결 해제"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Desconectar ${tunnel} com ${applicationName}",
+              "Desconectar um túnel com ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Отключиться от туннеля ${tunnel} в приложении ${applicationName}",
+              "Отключиться от туннеля в приложении ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}断开与${tunnel}的连接",
+              "用${applicationName}断开隧道连接"
+            ]
+          }
+        }
+      }
+    },
+    "Get status of ${tunnel} with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Status von ${tunnel} mit ${applicationName} abrufen"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Get status of ${tunnel} with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obtener el estado de ${tunnel} con ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obtener el estado de ${tunnel} con ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obtenir l’état de ${tunnel} avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で${tunnel}の状況を取得"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 ${tunnel}의 상태 가져오기"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obter estado de ${tunnel} com ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Получить статус туннеля ${tunnel} в приложении ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}获取${tunnel}的状态"
+            ]
+          }
+        }
+      }
+    },
+    "Toggle ${tunnel} with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${tunnel} mit ${applicationName} ein- oder ausschalten"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Toggle ${tunnel} with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Activar o desactivar ${tunnel} con ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Alternar ${tunnel} con ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Activer ou désactiver ${tunnel} avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で${tunnel}を切り替える"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 ${tunnel} 토글"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Alternar ${tunnel} com ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Включить или выключить туннель ${tunnel} в приложении ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}开关${tunnel}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+
+# Panic locations and debug paths would otherwise carry the builder's home
+# directory into the shipped archive. Cargo cannot expand $HOME in rustflags,
+# so a wrapper adds the prefix maps; see remap-paths.sh.
+[build]
+rustc-wrapper = ".cargo/remap-paths.sh"
+
+# The same for the C sources that ring compiles, which carry __FILE__.
+[env]
+CC = { value = ".cargo/remap-paths-cc.sh", relative = true, force = true }

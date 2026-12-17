@@ -1,0 +1,60 @@
+// Settings shared by every target and configuration.
+
+// Renaming the product: change these two lines (and OxtunIdentifiers in
+// Packages/OxtunKit/Sources/OxtunKit/Contract.swift, which must agree).
+// Every plist, entitlement and script derives its names from them.
+OXTUN_PRODUCT_NAME = Oxtun
+OXTUN_APP_BUNDLE_ID = cc.oxtun.Oxtun
+
+// The Apple Developer team and the update-signing public key are not tracked.
+// Copy Config/Local.example.xcconfig to Config/Local.xcconfig and fill them in.
+DEVELOPMENT_TEAM =
+OXTUN_UPDATE_PUBLIC_KEY =
+#include? "Local.xcconfig"
+
+OXTUN_TUNNEL_BUNDLE_ID = $(OXTUN_APP_BUNDLE_ID).tunnel
+OXTUN_CLI_NAME = $(OXTUN_PRODUCT_NAME:lower)
+// macOS-style app group (starts with the Team ID, so it needs no registration).
+// Only the tunnel extension belongs to it: its sandbox allows it to publish a
+// Mach service only under one of its app groups.
+OXTUN_APP_GROUP = $(DEVELOPMENT_TEAM).group.$(OXTUN_APP_BUNDLE_ID)
+OXTUN_MACH_SERVICE = $(OXTUN_APP_GROUP).tunnel
+
+MARKETING_VERSION = 0.1.0
+// The build number (CFBundleVersion of the app and the extension); the updater
+// installs only a higher one. Raised with `Scripts/release.sh --bump-build`
+// and committed before a signed release.
+CURRENT_PROJECT_VERSION = 1
+
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+CLANG_ENABLE_MODULES = YES
+
+ENABLE_HARDENED_RUNTIME = YES
+DEAD_CODE_STRIPPING = YES
+GENERATE_INFOPLIST_FILE = NO
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+
+// Warnings policy: everything on; Release.xcconfig turns warnings into errors
+// so that work in progress still builds in Debug.
+GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR
+GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE
+GCC_WARN_UNUSED_VARIABLE = YES
+GCC_WARN_UNUSED_FUNCTION = YES
+GCC_WARN_UNDECLARED_SELECTOR = YES
+GCC_WARN_64_TO_32_BIT_CONVERSION = YES
+CLANG_WARN_BOOL_CONVERSION = YES
+CLANG_WARN_CONSTANT_CONVERSION = YES
+CLANG_WARN_EMPTY_BODY = YES
+CLANG_WARN_ENUM_CONVERSION = YES
+CLANG_WARN_INFINITE_RECURSION = YES
+CLANG_WARN_INT_CONVERSION = YES
+CLANG_WARN_STRICT_PROTOTYPES = YES
+CLANG_WARN_SUSPICIOUS_MOVE = YES
+CLANG_WARN_UNREACHABLE_CODE = YES
+CLANG_WARN_DOCUMENTATION_COMMENTS = YES
+CLANG_ANALYZER_NONNULL = YES
+ENABLE_STRICT_OBJC_MSGSEND = YES

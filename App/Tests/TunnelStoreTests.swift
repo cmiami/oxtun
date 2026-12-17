@@ -1,0 +1,193 @@
+import Foundation
+import Testing
+import OxtunKit
+@testable import OxtunAppCore
+
+/// A backend that answers from memory and can hold a load or a start halfway, while the test changes the policy.
+@MainActor
+private final class FakeBackend: TunnelBackend {
+    var onStateChange: ((UUID, TunnelSummary.State) -> Void)?
+    var onConfigurationsChanged: (() -> Void)?
+    var records: [BackendTunnel] = []
+    /// Answers by request, so the store's own polling takes nothing meant for the test.
+    var statusReply = ProviderResponse.ok
+    var eventReplies: [ProviderResponse] = []
+    var reconnectReplies: [ProviderResponse] = []
+    var holdsLoad = false
+    var holdsPreparation = false
+    private(set) var suspensions = 0
+    private(set) var started: [UUID] = []
+    private(set) var removed: [UUID] = []
+    private var held: CheckedContinuation<Void, Never>?
+
+    var isHolding: Bool { held != nil }
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
+
+    private func hold() async { await withCheckedContinuation { held = $0 } }
+
+    func loadAll() async throws -> [BackendTunnel] {
+        if holdsLoad { holdsLoad = false; await hold() }
+        return records
+    }
+
+    func prepareToStart(waitForSetup: Bool) async throws {
+        if holdsPreparation { holdsPreparation = false; await hold() }
+    }
+
+    func start(id: UUID) async throws { started.append(id) }
+    func save(id: UUID, name: String, wgQuick: String, preferences: TunnelPreferences) async throws {}
+    func remove(id: UUID) async throws { removed.append(id) }
+    func handOver(id: UUID, waitForSetup: Bool) async throws {}
+    func stop(id: UUID) async throws {}
+    func suspendUserTunnels() async { suspensions += 1 }
+    func startFailure(id: UUID) async -> String? { nil }
+    func send(_ request: ProviderRequest, to id: UUID) async throws -> ProviderResponse {
+        switch request {
+        case .status: statusReply
+        case .events: eventReplies.isEmpty ? .ok : eventReplies.removeFirst()
+        case .reconnect: reconnectReplies.isEmpty ? .ok : reconnectReplies.removeFirst()
+        case .store: .ok
+        }
+    }
+}
+
+private final class TestPolicy: ManagedPreferenceSource {
+    var managed = false
+
+    func forcedValue(forKey key: String) -> ForcedPreference {
+        key == ManagedPolicyKey.managed && managed ? .bool(true) : .notForced
+    }
+}
+
+private func record(_ name: String, state: TunnelSummary.State = .disconnected, profile: Bool = false) -> BackendTunnel {
+    let key = WGKey.generatePrivate()
+    let text = "[Interface]\nPrivateKey = \(key.base64)\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = \(key.publicKey.base64)\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.0.0.0/8\n"
+    return BackendTunnel(id: UUID(), name: name, wgQuick: text, preferences: TunnelPreferences(), state: state, isProfileInstalled: profile)
+}
+
+private func status(peers: [EngineStats.Peer] = [], resolved: [String: String] = [:]) -> TunnelRuntimeStatus {
+    TunnelRuntimeStatus(health: .healthy, interfaceName: "utun9", stats: EngineStats(listenPort: 51_820, peers: peers),
+                        resolvedEndpoints: resolved, startedAt: Date(timeIntervalSince1970: 1_000), engineVersion: "test")
+}
+
+@MainActor
+private func untilHolding(_ backend: FakeBackend) async {
+    while !backend.isHolding { await Task.yield() }
+}
+
+@MainActor
+@Suite struct TunnelStoreTests {
+    @Test func managementBegunDuringTheFirstLoadHidesTheUsersTunnels() async {
+        let backend = FakeBackend()
+        let policy = TestPolicy()
+        let own = record("Own"), assigned = record("Assigned", profile: true)
+        backend.records = [own, assigned]
+        let store = TunnelStore(backend: backend, policySource: policy)
+        backend.holdsLoad = true
+        let load = Task { await store.ensureLoaded() }
+        await untilHolding(backend)
+        policy.managed = true
+        await store.refreshPolicy()
+        backend.release()
+        await load.value
+        #expect(store.tunnels.map(\.id) == [assigned.id])
+        #expect(backend.suspensions == 1)
+    }
+
+    @Test func everyManagedReloadSuspendsTheUsersTunnelsAgain() async {
+        let backend = FakeBackend()
+        let policy = TestPolicy()
+        policy.managed = true
+        backend.records = [record("Own")]
+        let store = TunnelStore(backend: backend, policySource: policy)
+        await store.ensureLoaded()
+        await store.reload()
+        #expect(backend.suspensions == 2)
+    }
+
+    @Test func aStartWaitingForSetupChecksThePolicyAgain() async {
+        let backend = FakeBackend()
+        let policy = TestPolicy()
+        let own = record("Own")
+        backend.records = [own]
+        let store = TunnelStore(backend: backend, policySource: policy)
+        await store.ensureLoaded()
+        backend.holdsPreparation = true
+        let connect = Task { await store.connect(own.id) }
+        await untilHolding(backend)
+        policy.managed = true
+        backend.release()
+        await connect.value
+        #expect(backend.started.isEmpty)
+    }
+
+    @Test func aTunnelHiddenByManagementCannotBeDeleted() async {
+        let backend = FakeBackend()
+        let policy = TestPolicy()
+        policy.managed = true
+        let own = record("Own")
+        backend.records = [own]
+        let store = TunnelStore(backend: backend, policySource: policy)
+        await store.ensureLoaded()
+        await #expect(throws: BackendError.self) { try await store.delete(own.id) }
+        #expect(backend.removed.isEmpty)
+    }
+
+    @Test func anAdministratorsTunnelKeepsNoPeersEndpointsOrCounters() async throws {
+        let backend = FakeBackend()
+        let assigned = record("Assigned", state: .connected, profile: true)
+        backend.records = [assigned]
+        let peer = EngineStats.Peer(publicKey: WGKey.generatePrivate().publicKey, endpoint: "203.0.113.7:51820",
+                                    lastHandshakeAgeSecs: 5, hasSession: true, rxBytes: 1_000, txBytes: 2_000)
+        backend.statusReply = .status(status(peers: [peer], resolved: ["vpn.example.com:51820": "203.0.113.7:51820"]))
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        await store.refresh(assigned.id)
+        let runtime = try #require(store.live(assigned.id).runtime)
+        #expect(runtime.health == .healthy)
+        #expect(runtime.stats.peers.isEmpty)
+        #expect(runtime.resolvedEndpoints.isEmpty)
+        #expect(store.summaries.first?.runtime?.stats.peers.isEmpty == true)
+        #expect(store.summaries.first?.hasCompletedHandshake == true)
+    }
+
+    @Test func aSuccessfulReconnectClearsTheEarlierError() async {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        backend.reconnectReplies = [.failure("no answer"), .ok]
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        await store.reconnect(own.id)
+        #expect(store.tunnel(own.id)?.lastError == "no answer")
+        await store.reconnect(own.id)
+        #expect(store.tunnel(own.id)?.lastError == nil)
+    }
+
+    @Test func eventsReplaceThoseFetchedBefore() async {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        let first = TunnelEvent(id: 1, date: Date(), kind: .started, message: "first")
+        let second = TunnelEvent(id: 1, date: Date(), kind: .started, message: "second")
+        backend.statusReply = .status(status())
+        backend.eventReplies = [.events([first]), .events([second])]
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        await store.refresh(own.id)
+        await store.refresh(own.id)
+        #expect(store.live(own.id).events == [second])
+    }
+}
+
+@Suite struct LocalNetworkTests {
+    @Test func aNetmaskCutShortByTheKernelReadsOnlyItsOwnBytes() {
+        // sockaddr_in for 255.255.255.0 as getifaddrs gives it: sa_len 7, family AF_INET, port, three mask bytes.
+        let mask: [UInt8] = [7, UInt8(AF_INET), 0, 0, 255, 255, 255]
+        #expect(RouteTable.prefixLength(mask[...], family: AF_INET) == 24)
+    }
+}

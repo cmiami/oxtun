@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "oxtun-engine-staticlib"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Packages oxtun-engine as liboxtun_engine.a"
+publish = false
+
+[lib]
+name = "oxtun_engine"
+crate-type = ["staticlib"]
+# Nothing of its own to test or document.
+test = false
+doctest = false
+doc = false
+
+[dependencies]
+engine = { package = "oxtun-engine", path = ".." }

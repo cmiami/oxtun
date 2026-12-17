@@ -1,0 +1,177 @@
+name: Oxtun
+
+options:
+  # Every build setting comes from Config/*.xcconfig or this file, not from
+  # XcodeGen's presets, which would override the xcconfigs at project level.
+  settingPresets: none
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "26.0"
+  developmentLanguage: en
+  defaultConfig: Release
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+
+packages:
+  OxtunKit:
+    path: Packages/OxtunKit
+  OxtunCLI:
+    path: CLI
+  # The updater. Sparkle's package is a binary target pinned by SHA-256 to this release;
+  # Scripts/release.sh also pins the code it ships (SPARKLE_CDHASHES), so change both together.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+
+# Product names and bundle identifiers come from Config/Base.xcconfig.
+targets:
+  Oxtun:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - Package.swift
+          - "Tests/**"
+          - ".build/**"
+    preBuildScripts:
+      - name: Require the update key
+        basedOnDependencyAnalysis: false
+        script: |
+          [ "$CONFIGURATION" != Release ] || [ -n "$OXTUN_UPDATE_PUBLIC_KEY" ] || { echo "error: OXTUN_UPDATE_PUBLIC_KEY is empty; a Release build needs the update key (Config/Local.xcconfig)"; exit 1; }
+    settings:
+      base:
+        SWIFT_EMIT_LOC_STRINGS: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(OXTUN_APP_BUNDLE_ID)
+        PRODUCT_NAME: $(OXTUN_PRODUCT_NAME)
+        PRODUCT_MODULE_NAME: Oxtun
+        INFOPLIST_FILE: Config/App-Info.plist
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks
+      configs:
+        # Release is not signed by Xcode (Config/Release.xcconfig).
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Config/Entitlements/App.Development.entitlements
+    dependencies:
+      - package: OxtunKit
+      - package: OxtunCLI
+        product: OxtunControl
+      - package: Sparkle
+      # Lands in Contents/Library/SystemExtensions, where macOS requires it.
+      - target: OxtunTunnel
+        embed: true
+        codeSign: true
+      # The command-line tool ships inside the app, signed with it.
+      - target: oxtun-cli
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+
+  OxtunUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_NAME: OxtunUITests
+        PRODUCT_BUNDLE_IDENTIFIER: $(OXTUN_APP_BUNDLE_ID).uitests
+        TEST_TARGET_NAME: Oxtun
+    dependencies:
+      - target: Oxtun
+
+  OxtunTunnel:
+    type: system-extension
+    platform: macOS
+    sources:
+      - path: Extension
+        excludes:
+          - Package.swift
+          - "Tests/**"
+          - ".build/**"
+      - path: Config/Tunnel-Bridging-Header.h
+        buildPhase: none
+      - path: engine/include/oxtun_engine.h
+        buildPhase: none
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(OXTUN_TUNNEL_BUNDLE_ID)
+        # macOS requires a system extension bundle to be named after its bundle identifier.
+        PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)
+        # Fixed, because Info.plist's NEProviderClasses names the provider class by module.
+        PRODUCT_MODULE_NAME: OxtunTunnel
+        INFOPLIST_FILE: Config/Tunnel-Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: Config/Tunnel-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(inherited) $(SRCROOT)/engine/include
+        # The engine archive, per target and configuration under the build
+        # directory, so a Debug build never replaces the universal Release one.
+        OXTUN_ENGINE_LIB_DIR: $(DERIVED_FILE_DIR)/engine
+        LIBRARY_SEARCH_PATHS: $(inherited) $(OXTUN_ENGINE_LIB_DIR)
+        OTHER_LDFLAGS: $(inherited) -loxtun_engine
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks
+        # The engine script runs cargo, which reads and writes outside the declared inputs.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Config/Entitlements/Tunnel.Development.entitlements
+    preBuildScripts:
+      - name: Build engine
+        # cargo decides what is stale, so this runs on every build.
+        basedOnDependencyAnalysis: false
+        script: |
+          "$SRCROOT/Scripts/build-engine.sh" "$OXTUN_ENGINE_LIB_DIR"
+        outputFiles:
+          - $(OXTUN_ENGINE_LIB_DIR)/liboxtun_engine.a
+    dependencies:
+      - package: OxtunKit
+      - sdk: NetworkExtension.framework
+
+  # Named oxtun-cli so it cannot collide with the app target (case-insensitive
+  # volumes) or the SwiftPM executable target `oxtun`.
+  oxtun-cli:
+    type: tool
+    platform: macOS
+    sources:
+      - path: CLI/main.swift
+        group: CLI
+    settings:
+      base:
+        PRODUCT_NAME: $(OXTUN_CLI_NAME)
+        PRODUCT_MODULE_NAME: oxtun_cli
+        # Signing identifier only.
+        PRODUCT_BUNDLE_IDENTIFIER: $(OXTUN_APP_BUNDLE_ID).cli
+        SKIP_INSTALL: YES
+      configs:
+        # Signed manually with no profile and no entitlements, so Xcode never
+        # registers an App ID for the tool.
+        Debug:
+          CODE_SIGN_STYLE: Manual
+    dependencies:
+      - package: OxtunCLI
+        product: OxtunCLI
+
+schemes:
+  Oxtun:
+    build:
+      targets:
+        Oxtun: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [OxtunUITests]
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "oxtun-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Oxtun's WireGuard engine: a C ABI around Mullvad's GotaTun"
+publish = false
+
+# The archive Swift links is produced by the `staticlib` member. It is a
+# separate package because cargo cannot apply LTO to a crate that is built as
+# `staticlib` and `rlib` at once, and the tests need the `rlib`.
+[workspace]
+members = ["staticlib"]
+default-members = [".", "staticlib"]
+
+[lib]
+name = "oxtun_engine"
+
+[dependencies]
+# MPL-2.0, used unmodified. `ring` keeps aws-lc (and its CMake build) out.
+gotatun = { git = "https://github.com/mullvad/gotatun", tag = "v0.11.0", default-features = false, features = ["device", "ring"] }
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+ipnetwork = { version = "0.21", default-features = false }
+libc = "0.2"
+serde_json = { version = "1", default-features = false, features = ["std"] }
+tokio = { version = "1.54", default-features = false, features = ["rt-multi-thread", "net", "time", "sync"] }
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+# tests/interop.rs builds a second WireGuard endpoint from these, sharing no
+# protocol code with GotaTun.
+blake2 = "0.10"
+snow = { version = "0.10", default-features = false, features = ["std", "use-blake2", "use-chacha20poly1305", "use-curve25519", "use-getrandom"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# Unwinding stays on: every FFI entry point relies on catch_unwind.
+panic = "unwind"
+strip = "symbols"
+debug = false

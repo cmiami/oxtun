@@ -1,0 +1,113 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSSystemExtensionUsageDescription": {
+      "comment": "Shown by macOS where it asks the user to allow the app’s network extension, and in System Settings › General › Login Items & Extensions. Keep the app’s name.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun installiert eine Netzwerkerweiterung, die deine WireGuard-Tunnel ausführt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun instala una extensión de red que ejecuta tus túneles WireGuard."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun installe une extension réseau qui exécute vos tunnels WireGuard."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtunは、WireGuardトンネルを実行するネットワーク機能拡張をインストールします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun은 WireGuard 터널을 실행하는 네트워크 확장 프로그램을 설치합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun instala uma extensão de rede que executa seus túneis WireGuard."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение Oxtun устанавливает сетевое расширение, в котором работают туннели WireGuard."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun会安装一个网络扩展，用于运行你的WireGuard隧道。"
+          }
+        }
+      }
+    },
+    "WireGuard wg-quick configuration file": {
+      "comment": "Finder: the kind of a .conf file the app opens. Keep WireGuard and wg-quick.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard-Konfigurationsdatei (wg-quick)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de configuración wg-quick de WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier de configuration wg-quick WireGuard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard wg-quick構成ファイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard wg-quick 구성 파일"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo de configuração wg-quick do WireGuard"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл конфигурации WireGuard wg-quick"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard wg-quick配置文件"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

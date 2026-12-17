@@ -1,0 +1,8 @@
+// Copy to Config/Local.xcconfig (ignored by git) and fill in.
+
+// Apple Developer team identifier, ten characters.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Sparkle EdDSA public key (base64) printed by `generate_keys`. Release builds
+// stop without it; Debug builds leave the updater off.
+OXTUN_UPDATE_PUBLIC_KEY =

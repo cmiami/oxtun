@@ -1,0 +1,46 @@
+name: CI
+
+# Builds and tests only, with the same make targets as a local run. Nothing is
+# signed or published here: releases are made on the owner's Mac with
+# Scripts/release.sh.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Xcode the project is developed with. Takes the newest Xcode 27 on the image.
+      - name: Select Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
+          [ -n "$xcode" ] || { echo "::error::no Xcode 27 on this runner image"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Test
+        run: make test
+
+      # Unsigned Debug build: CI has no signing identity.
+      - name: Build app
+        run: make build

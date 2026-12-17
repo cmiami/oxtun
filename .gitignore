@@ -1,0 +1,46 @@
+# Secrets: never commit tunnel configs or keys
+*.conf
+*.key
+*.mobileconfig
+!docs/examples/*.example.conf
+!docs/examples/*.example.mobileconfig
+
+
+# Build output
+.build/
+build/
+DerivedData/
+engine/target/
+*.xcodeproj
+!*.xcodeproj.template
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+dist/
+/Tools/
+
+.DS_Store
+
+# Credentials and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+.netrc
+Config/Local.xcconfig
+
+# Caches, tool state, release artefacts
+engine/**/target/
+*.xcarchive
+*.dSYM/
+*.dmg
+*.pkg
+.vscode/
+.idea/
+*.log

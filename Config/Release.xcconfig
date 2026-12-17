@@ -1,0 +1,20 @@
+#include "Base.xcconfig"
+
+ONLY_ACTIVE_ARCH = NO
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+GCC_OPTIMIZATION_LEVEL = s
+VALIDATE_PRODUCT = YES
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = YES
+
+// Universal, spelled out so the result does not depend on what a future Xcode
+// calls standard.
+ARCHS = arm64 x86_64
+
+// Xcode does not sign Release builds: Scripts/release.sh signs a copy of the
+// archived app with Developer ID, inside-out, with the entitlements in
+// Config/Entitlements/*.DeveloperID.entitlements and the provisioning profiles
+// in Config/*.provisionprofile. See docs/BUILDING.md.
+CODE_SIGNING_ALLOWED = NO

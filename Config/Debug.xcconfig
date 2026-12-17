@@ -1,0 +1,15 @@
+#include "Base.xcconfig"
+
+ONLY_ACTIVE_ARCH = YES
+DEBUG_INFORMATION_FORMAT = dwarf
+ENABLE_TESTABILITY = YES
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+GCC_OPTIMIZATION_LEVEL = 0
+GCC_PREPROCESSOR_DEFINITIONS = DEBUG=1 $(inherited)
+
+// Xcode signs Debug builds automatically for development, with the team in
+// Config/Local.xcconfig and Config/Entitlements/*.Development.entitlements
+// (project.yml). Release builds are signed by Scripts/release.sh only.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development

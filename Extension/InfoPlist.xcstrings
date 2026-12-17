@@ -1,0 +1,112 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "Name of the network extension in System Settings › General › Login Items & Extensions. The app’s name followed by the word for tunnel.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun-Tunnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel de Oxtun"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel Oxtun"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtunトンネル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun 터널"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel Oxtun"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Туннель Oxtun"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun隧道"
+          }
+        }
+      }
+    },
+    "NSSystemExtensionUsageDescription": {
+      "comment": "Shown by macOS where it asks the user to allow the app’s network extension, and in System Settings › General › Login Items & Extensions. Keep the app’s name.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun installiert eine Netzwerkerweiterung, die deine WireGuard-Tunnel ausführt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun instala una extensión de red que ejecuta tus túneles WireGuard."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun installe une extension réseau qui exécute vos tunnels WireGuard."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtunは、WireGuardトンネルを実行するネットワーク機能拡張をインストールします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun은 WireGuard 터널을 실행하는 네트워크 확장 프로그램을 설치합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun instala uma extensão de rede que executa seus túneis WireGuard."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение Oxtun устанавливает сетевое расширение, в котором работают туннели WireGuard."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxtun会安装一个网络扩展，用于运行你的WireGuard隧道。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
