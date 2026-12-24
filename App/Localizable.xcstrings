@@ -10555,6 +10555,65 @@
         }
       }
     },
+    "No WireGuard QR code was found in the image.": {
+      "comment": "Message of the alert when a picture, or the window or display the user chose, shows no QR code of a WireGuard configuration.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Bild wurde kein WireGuard-QR-Code gefunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado ningún código QR de WireGuard en la imagen."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ningún código QR de WireGuard en la imagen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun code QR WireGuard n’a été trouvé dans l’image."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像にWireGuardのQRコードが見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지에서 WireGuard QR 코드를 찾을 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum código QR do WireGuard foi encontrado na imagem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На изображении не найден QR-код WireGuard."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在图片中找到WireGuard二维码。"
+          }
+        }
+      }
+    },
     "None": {
       "comment": "Tunnel editor. Placeholder text of the Group field when the tunnel has no group.",
       "localizations": {
@@ -11318,6 +11377,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "可选"
+          }
+        }
+      }
+    },
+    "or drop a .conf file or a picture of a QR code here": {
+      "comment": "Main window without tunnels, under the Import Tunnel button.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oder ziehe eine .conf-Datei oder das Bild eines QR-Codes hierher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o suelta aquí un archivo .conf o la imagen de un código QR"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o suelta aquí un archivo .conf o la imagen de un código QR"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ou déposez ici un fichier .conf ou l’image d’un code QR"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または.confファイルかQRコードの画像をここにドロップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "또는 .conf 파일이나 QR 코드 이미지를 여기로 드래그"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ou solte aqui um arquivo .conf ou a imagem de um código QR"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "или перетяните сюда файл .conf либо изображение QR-кода"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或将.conf文件或二维码图片拖到此处"
           }
         }
       }
@@ -13330,6 +13448,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "SaveConfig将被忽略。"
+          }
+        }
+      }
+    },
+    "Scan QR Code on Screen…": {
+      "comment": "Command in the File menu, the Add Tunnel menu and the main window without tunnels. The user then chooses a window or display that shows a QR code.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code auf dem Bildschirm scannen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR en pantalla…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR en pantalla…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner un code QR à l’écran…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面上のQRコードをスキャン…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면의 QR 코드 스캔…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear Código QR na Tela…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать QR-код на экране…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描屏幕上的二维码…"
+          }
+        }
+      }
+    },
+    "Scanned Tunnel": {
+      "comment": "Name given to a tunnel imported from a QR code on the screen.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gescannter Tunnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel escaneado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel escaneado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel scanné"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキャンしたトンネル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스캔한 터널"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel Escaneado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканированный туннель"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描的隧道"
           }
         }
       }
@@ -17734,65 +17970,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "现在"
-          }
-        }
-      }
-    },
-    "or drop a .conf file here": {
-      "comment": "Empty main window, under the import buttons. Do not translate .conf.",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "oder ziehe eine .conf-Datei hierher"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "o suelta aquí un archivo .conf"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "o suelta aquí un archivo .conf"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ou déposer un fichier .conf ici"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "または.confファイルをここにドロップ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "또는 .conf 파일을 여기로 드래그"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ou solte um arquivo .conf aqui"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "или перетяните сюда файл .conf"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "或将.conf文件拖到此处"
           }
         }
       }

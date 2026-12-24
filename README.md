@@ -9,7 +9,7 @@ A native macOS client for WireGuard tunnels.
 - **Recovery.** After sleep, a network change or a server address change, the tunnel opens a new socket, resolves the server's name again outside the tunnel, and handshakes again.
 - **Notifications.** When a tunnel fails, when its server stops answering and when it recovers. They carry the tunnel's name and nothing from its configuration, and can be turned off in Settings.
 - **Rust engine.** Packets are handled by [GotaTun](https://github.com/mullvad/gotatun), a Rust implementation of the WireGuard protocol, linked into the tunnel extension. Packets never pass through Swift.
-- **Configuration.** Import, drop or paste wg-quick `.conf` files, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
+- **Configuration.** Import, drop or paste wg-quick `.conf` files or pictures of their QR codes, scan a QR code in a window or on a display, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
 - **Managed deployment.** One MDM configuration profile installs the tunnels, approves the system extension and sets what people may do. See [docs/MDM.md](docs/MDM.md).
 - **Command line and Shortcuts.** The `oxtun` command and four Shortcuts actions: Connect Tunnel, Disconnect Tunnel, Toggle Tunnel and Get Tunnel Status.
 - **Updates.** Signed updates from oxtun.com through [Sparkle](https://sparkle-project.org).
@@ -48,7 +48,7 @@ office  connected     healthy  10.0.0.2/32    1.2 MB  184.0 KB  4 seconds ago
 | --- | --- |
 | `list`, `status [name]` | Show tunnels |
 | `up <name>`, `down <name>`, `reconnect <name>` | Connect, disconnect, reconnect |
-| `import <file.conf>`, `remove <name>` | Add or delete a tunnel |
+| `import <file.conf>`, `import --qr <image>`, `remove <name>` | Add or delete a tunnel |
 | `check <file.conf>` | Validate a configuration |
 | `genkey`, `pubkey` | Generate a private key, derive its public key |
 | `diagnostics <name>` | Print diagnostics with keys removed |

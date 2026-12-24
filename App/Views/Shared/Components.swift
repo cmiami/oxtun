@@ -330,7 +330,7 @@ struct TokenField: View {
     }
 }
 
-/// The three ways to add a tunnel, shared by the popover, sidebar and menus.
+/// The ways to add a tunnel, shared by the popover, sidebar and menus.
 struct AddTunnelMenuItems: View {
     @Environment(AppModel.self) private var model
     var importFile: () -> Void
@@ -338,6 +338,7 @@ struct AddTunnelMenuItems: View {
     var body: some View {
         Button("Import from File\u{2026}", systemImage: "square.and.arrow.down", action: importFile)
         Button("Paste from Clipboard", systemImage: "doc.on.clipboard") { model.importer.pasteFromClipboard() }
+        Button("Scan QR Code on Screen\u{2026}", systemImage: "qrcode.viewfinder") { model.importer.scanScreen() }
         Divider()
         Button("New Empty Tunnel", systemImage: "plus") { model.newEmptyTunnel() }
     }
@@ -361,7 +362,9 @@ struct EmptyTunnelsView: View {
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
                     .fieldError(model.importer.inlineError(fromClipboard: false))
-                Text("or drop a .conf file here").font(.callout).foregroundStyle(Ink.secondary)
+                Text("or drop a .conf file or a picture of a QR code here").font(.callout).foregroundStyle(Ink.secondary)
+                Button("Scan QR Code on Screen\u{2026}") { model.importer.scanScreen() }
+                    .buttonStyle(.link)
                 Button("New Empty Tunnel") { model.newEmptyTunnel() }
                     .buttonStyle(.link)
                 ExtensionNotice().frame(maxWidth: 420)

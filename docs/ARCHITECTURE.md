@@ -30,7 +30,7 @@ tool.
 
 | Path | Contents |
 | --- | --- |
-| `Packages/OxtunKit/` | Shared Swift with no AppKit or NetworkExtension imports: the shared types, the wg-quick parser, validation, CIDR arithmetic, the network plan, redaction. |
+| `Packages/OxtunKit/` | Shared Swift with no AppKit or NetworkExtension imports: the shared types, the wg-quick parser, validation, CIDR arithmetic, the network plan, redaction. Its second product, `OxtunQR`, reads configurations out of QR codes with Vision; the app and the CLI link it, the extension does not. |
 | `Packages/OxtunKit/Sources/OxtunKit/Contract.swift` | The types the app, the extension and the CLI serialize to each other; the three change together. |
 | `engine/` | Rust crate `oxtun-engine` and the `staticlib` member that packages it as `liboxtun_engine.a`. See `engine/README.md`. |
 | `engine/include/oxtun_engine.h` | The C ABI between the extension and the engine. |
@@ -131,7 +131,7 @@ tunnel from the app once.
 ## Reading configurations
 
 `TunnelConfig.importCheck(wgQuick:name:)` is the one check for every way in:
-the editor, file import, the CLI, and the extension at start (which matters
+the editor, file import, QR codes, the CLI, and the extension at start (which matters
 for profile-delivered text that never passed through the app). It checks the
 name, parses the text and validates the result. A tunnel is saved or started
 only when nothing is an error.

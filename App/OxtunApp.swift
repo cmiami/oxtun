@@ -37,6 +37,7 @@ struct OxtunApp: App {
                         .keyboardShortcut("n")
                     Button("Paste Tunnel from Clipboard") { model.importer.pasteFromClipboard() }
                         .keyboardShortcut("v", modifiers: [.command, .shift])
+                    Button("Scan QR Code on Screen\u{2026}") { model.importer.scanScreen() }
                 }
             }
         }

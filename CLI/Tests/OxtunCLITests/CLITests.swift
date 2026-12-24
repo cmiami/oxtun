@@ -1,3 +1,4 @@
+import CoreImage
 import Foundation
 import Testing
 import OxtunKit
@@ -278,6 +279,22 @@ import OxtunKit
         #expect(piped.code == 0)
         #expect(await server.store.requests.last == .importConfig(name: "piped", wgQuick: text, replace: false))
         #expect(await oxtun("import", "-", socket: server.socketPath).code == 64)
+    }
+
+    @Test func importFromAPictureOfAQRCode() async throws {
+        let server = try await serve()
+        let text = Fixtures.config()
+        let file = try Fixtures.write(text)
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        let picture = file.deletingPathExtension().appendingPathExtension("png")
+        let code = try #require(CIFilter(name: "CIQRCodeGenerator", parameters: ["inputMessage": Data(text.utf8)])?.outputImage)
+        try CIContext().writePNGRepresentation(of: code.transformed(by: CGAffineTransform(scaleX: 6, y: 6)), to: picture,
+                                               format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB())
+
+        #expect(await oxtun("import", "--qr", picture.path, socket: server.socketPath).code == 0)
+        #expect(await server.store.requests == [.importConfig(name: "office", wgQuick: text, replace: false)])
+        let none = await oxtun("import", "--qr", file.path, socket: server.socketPath)
+        #expect(none.code == 1 && none.err == "oxtun: \(file.path) does not show a WireGuard QR code\n")
     }
 
     @Test func importRejectsBadConfigsLocally() async throws {

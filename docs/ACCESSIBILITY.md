@@ -17,7 +17,8 @@ identifier, label, title, value and frame.
 ## VoiceOver order
 
 - **Dashboard sidebar** — Group heading, each tunnel's name and status as a
-  selectable row, then Add Tunnel. Its menu offers file import, paste and new.
+  selectable row, then Add Tunnel. Its menu offers file import, paste, QR code
+  scan and new.
 - **Dashboard detail** — Severity if relevant, tunnel heading, status,
   connection switch, any extension notice and action, validation issue and Edit.
   For an active tunnel, Received, Sent, Last Handshake, Connected For, Download,
@@ -27,8 +28,8 @@ identifier, label, title, value and frame.
   and shortened public key as custom content. The toolbar
   contains Reconnect, Edit and More with Duplicate, Export, Diagnostics
   and Delete as policy allows.
-- **Empty dashboard** — Import, drop instruction, New Empty Tunnel, any
-  extension notice and inline error. A load failure gives a title, explanation
+- **Empty dashboard** — Import, drop instruction, Scan QR Code on Screen, New
+  Empty Tunnel, any extension notice and inline error. A load failure gives a title, explanation
   and Try Again. A managed empty list gives the assignment message.
 - **Menu bar** — Oxtun and aggregate state. The extra holds the heading,
   connection count, any extension notice, group headings, tunnel name and
