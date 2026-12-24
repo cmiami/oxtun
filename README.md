@@ -12,6 +12,7 @@ A native macOS client for WireGuard tunnels.
 - **Configuration.** Import, drop or paste wg-quick `.conf` files or pictures of their QR codes, scan a QR code in a window or on a display, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
 - **Managed deployment.** One MDM configuration profile installs the tunnels, approves the system extension and sets what people may do. See [docs/MDM.md](docs/MDM.md).
 - **Command line and Shortcuts.** The `oxtun` command and four Shortcuts actions: Connect Tunnel, Disconnect Tunnel, Toggle Tunnel and Get Tunnel Status.
+- **Focus.** A Focus filter connects or disconnects a tunnel you choose when a Focus turns on.
 - **Updates.** Signed updates from oxtun.com through [Sparkle](https://sparkle-project.org).
 - **Accessibility.** VoiceOver labels, values and announcements, full keyboard operation, and text contrast of at least 4.5:1. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 - **Languages.** English, Simplified Chinese, Spanish, French, German, Japanese, Brazilian Portuguese, Russian and Korean. Translations are machine-generated.

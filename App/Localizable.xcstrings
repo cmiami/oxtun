@@ -2815,6 +2815,65 @@
         }
       }
     },
+    "Action": {
+      "comment": "System Settings, Focus Filters. Label of the choice between Connect and Disconnect.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동작"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действие"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作"
+          }
+        }
+      }
+    },
     "Action needed": {
       "comment": "Accessibility label of the icon beside a notice that asks the user to do something.",
       "localizations": {
@@ -4119,6 +4178,65 @@
         }
       }
     },
+    "Connect or Disconnect Tunnel": {
+      "comment": "System Settings, Focus Filters. Title of the filter.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel verbinden oder trennen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar o desconectar túnel"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar o desconectar túnel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter ou déconnecter un tunnel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネルを接続または接続解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널 연결 또는 연결 해제"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar ou Desconectar Túnel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключиться к туннелю или отключиться"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接或断开隧道"
+          }
+        }
+      }
+    },
     "Connect Tunnel": {
       "comment": "Shortcuts app and Siri. Title of an action.",
       "localizations": {
@@ -4705,6 +4823,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "连接WireGuard隧道。"
+          }
+        }
+      }
+    },
+    "Connects or disconnects a WireGuard tunnel when this Focus turns on.": {
+      "comment": "System Settings, Focus Filters. Description of the filter.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindet oder trennt einen WireGuard-Tunnel, wenn dieser Fokus aktiviert wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta o desconecta un túnel WireGuard cuando se activa este modo de concentración."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta o desconecta un túnel WireGuard cuando se activa este modo de concentración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte ou déconnecte un tunnel WireGuard lorsque ce mode de concentration est activé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この集中モードがオンになったときにWireGuardトンネルを接続または接続解除します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 집중 모드가 켜지면 WireGuard 터널을 연결하거나 연결 해제합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta ou desconecta um túnel WireGuard quando este Foco é ativado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключает туннель WireGuard или отключает его при включении этого режима фокусирования."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启此专注模式时，连接或断开WireGuard隧道。"
           }
         }
       }
@@ -5970,6 +6147,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法为此隧道打开自动连接。请先连接一次，然后再次保存。"
+          }
+        }
+      }
+    },
+    "Disconnect %@": {
+      "comment": "System Settings, Focus Filters. What a filter set to disconnect does. The placeholder is the tunnel’s name.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trennen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar %@"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を接続解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 연결 해제"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключиться от туннеля «%@»"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开与%@的连接"
           }
         }
       }
