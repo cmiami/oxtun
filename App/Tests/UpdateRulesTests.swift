@@ -88,13 +88,6 @@ import Testing
         #expect(!UpdateRules.installsNow(mode: .user, tunnelActive: false, hasOpenWindow: true, pendingSince: now, now: now))
     }
 
-    @Test func aUsersBlockingTunnelIsNeverDroppedUnasked() {
-        let since = Date()
-        let after = since.addingTimeInterval(UpdateRules.longestDeferral)
-        #expect(!UpdateRules.installsNow(mode: .user, tunnelActive: true, blocking: true, hasOpenWindow: false, pendingSince: since, now: after))
-        #expect(UpdateRules.installsNow(mode: .managed, tunnelActive: true, blocking: true, hasOpenWindow: false, pendingSince: since, now: after))
-    }
-
     @Test func installHappensAnywayAfterTheLongestDeferral() {
         let since = Date()
         let justBefore = since.addingTimeInterval(UpdateRules.longestDeferral - 1)

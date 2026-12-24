@@ -517,9 +517,8 @@ installed automatically (managed, or with "Automatically download and install
 updates" on) therefore waits until no tunnel is connected or connecting, and
 for a user who controls updates also until no window is open. Quitting the app
 installs it as well. After 7 days of waiting it is installed regardless, so a
-security fix is not put off indefinitely; only while a tunnel that blocks
-connections outside it is up does it go on waiting for a user who controls
-updates. While one waits, the menu bar menu
+security fix is not put off indefinitely, also while a tunnel that blocks
+connections outside it is up. While one waits, the menu bar menu
 offers "Install Update and Relaunch", which installs it at once.
 
 ## Logging and redaction

@@ -20,11 +20,11 @@ OXTUN_CLI_NAME = $(OXTUN_PRODUCT_NAME:lower)
 OXTUN_APP_GROUP = $(DEVELOPMENT_TEAM).group.$(OXTUN_APP_BUNDLE_ID)
 OXTUN_MACH_SERVICE = $(OXTUN_APP_GROUP).tunnel
 
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.2.0
 // The build number (CFBundleVersion of the app and the extension); the updater
 // installs only a higher one. Raised with `Scripts/release.sh --bump-build`
 // and committed before a signed release.
-CURRENT_PROJECT_VERSION = 1
+CURRENT_PROJECT_VERSION = 2
 
 SDKROOT = macosx
 MACOSX_DEPLOYMENT_TARGET = 26.0

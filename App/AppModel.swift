@@ -100,7 +100,6 @@ final class AppModel {
         }
         activator?.start()
         updates.tunnelActive = { [weak self] in self?.store.tunnels.contains(where: \.isOnOrStarting) ?? false }
-        updates.blockingActive = { [weak self] in self?.store.isBlocking ?? false }
         updates.allowedNow = { [weak self] in self?.store.updatesAllowedNow() ?? false }
         updates.apply(allowed: store.policy.allowUpdates, managed: store.policy.isManaged)
         // An administrator's tunnels can arrive and connect on demand at any time, so the extension is installed up front.
