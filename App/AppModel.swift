@@ -27,6 +27,7 @@ final class AppModel {
     @ObservationIgnored var openDashboardAction: (() -> Void)?
     @ObservationIgnored var openSettingsAction: (() -> Void)?
     @ObservationIgnored private var wantsDashboard = false
+    @ObservationIgnored private var notifier: Notifier?
     @ObservationIgnored private var policyObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var recentOpens: [URL: Date] = [:]
     /// Serves the `oxtun` command-line tool; the socket work runs off the main thread.
@@ -79,6 +80,12 @@ final class AppModel {
             return
         }
         #endif
+        let notifier = Notifier(settings: settings) { [weak self] id in
+            self?.selection = id
+            self?.openDashboard()
+        }
+        self.notifier = notifier
+        store.onNotice = { notifier.post($0, for: $1) }
         // Replacing the extension after an update stops the running one, and its tunnels with it.
         activator?.willReplace = { [weak self] in
             guard let self else { return }

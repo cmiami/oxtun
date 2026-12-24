@@ -37,6 +37,7 @@ import OxtunKit
         #expect(try parse("import", "--name", "office", "a.conf", "--replace").command
             == .importConfig(path: "a.conf", name: "office", replace: true))
         #expect(try parse("import", "--name=office", "-").command == .importConfig(path: "-", name: "office", replace: false))
+        #expect(try parse("import", "--qr", "a.png").command == .importConfig(path: "a.png", name: nil, replace: false, qr: true))
         #expect(throws: UsageError.self) { try parse("import", "-") }
         #expect(throws: UsageError.self) { try parse("import", "a.conf", "--name") }
         #expect(throws: UsageError.self) { try parse("import") }

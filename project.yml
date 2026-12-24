@@ -60,6 +60,8 @@ targets:
           CODE_SIGN_ENTITLEMENTS: Config/Entitlements/App.Development.entitlements
     dependencies:
       - package: OxtunKit
+      - package: OxtunKit
+        product: OxtunQR
       - package: OxtunCLI
         product: OxtunControl
       - package: Sparkle

@@ -4,6 +4,7 @@
 import Foundation
 import OxtunControl
 import OxtunKit
+import OxtunQR
 
 public enum ExitCode {
     public static let ok: Int32 = 0
@@ -242,8 +243,8 @@ struct Runner {
             try acknowledge(send(.down(tunnel: resolve(query).id.uuidString)))
         case .reconnect(let query):
             try acknowledge(send(.reconnect(tunnel: resolve(query).id.uuidString)))
-        case .importConfig(let path, let name, let replace):
-            try importConfig(path: path, name: name, replace: replace)
+        case .importConfig(let path, let name, let replace, let qr):
+            try importConfig(path: path, name: name, replace: replace, qr: qr)
         case .remove(let query, let yes):
             try remove(query, yes: yes)
         case .diagnostics(let query):
@@ -439,26 +440,44 @@ struct Runner {
     /// A configuration from a file or standard input, read without ever holding
     /// more than one byte past the size limit.
     private func readConfig(_ path: String) throws -> String {
-        let source = path == "-" ? "standard input" : path
+        let data = try readData(path, limit: Self.maxConfigBytes)
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw CLIError(message: "\(source(path)) is not UTF-8 text")
+        }
+        return text
+    }
+
+    /// The one configuration in an image of a QR code.
+    private func readCode(_ path: String) throws -> String {
+        let found = QRConfigurations.read(try readData(path, limit: QRConfigurations.maximumImageBytes))
+        guard let text = found.first else {
+            throw CLIError(message: "\(source(path)) does not show a WireGuard QR code")
+        }
+        guard found.count == 1 else {
+            throw CLIError(message: "\(source(path)) shows more than one WireGuard QR code")
+        }
+        return text
+    }
+
+    private func source(_ path: String) -> String { path == "-" ? "standard input" : path }
+
+    private func readData(_ path: String, limit: Int) throws -> Data {
         let data: Data
         do {
             if path == "-" {
-                data = try environment.readStdin(Self.maxConfigBytes + 1)
+                data = try environment.readStdin(limit + 1)
             } else {
                 let handle = try FileHandle(forReadingFrom: URL(fileURLWithPath: path))
                 defer { try? handle.close() }
-                data = try BoundedInput.read(handle, limit: Self.maxConfigBytes + 1)
+                data = try BoundedInput.read(handle, limit: limit + 1)
             }
         } catch {
-            throw CLIError(message: "cannot read \(source): \(error.localizedDescription)")
+            throw CLIError(message: "cannot read \(source(path)): \(error.localizedDescription)")
         }
-        guard data.count <= Self.maxConfigBytes else {
-            throw CLIError(message: "\(source) is too large to be a WireGuard configuration")
+        guard data.count <= limit else {
+            throw CLIError(message: "\(source(path)) is too large to be a WireGuard configuration")
         }
-        guard let text = String(data: data, encoding: .utf8) else {
-            throw CLIError(message: "\(source) is not UTF-8 text")
-        }
-        return text
+        return data
     }
 
     private func label(_ path: String) -> String { path == "-" ? "<stdin>" : path }
@@ -480,8 +499,8 @@ struct Runner {
         return "\(Render.location(label(path), line: issue.line))\(tag): \(Terminal.printable(issue.message))\n"
     }
 
-    private func importConfig(path: String, name: String?, replace: Bool) throws {
-        let text = try readConfig(path)
+    private func importConfig(path: String, name: String?, replace: Bool, qr: Bool) throws {
+        let text = try qr ? readCode(path) : readConfig(path)
         let name = name ?? defaultName(for: path)
         let issues = inspect(text, name: name)
         let errors = issues.filter { $0.severity == "error" }.count

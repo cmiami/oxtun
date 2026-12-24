@@ -17,16 +17,19 @@ identifier, label, title, value and frame.
 ## VoiceOver order
 
 - **Dashboard sidebar** — Group heading, each tunnel's name and status as a
-  selectable row, then Add Tunnel. Its menu offers file import, paste and new.
+  selectable row, then Add Tunnel. Its menu offers file import, paste, QR code
+  scan and new.
 - **Dashboard detail** — Severity if relevant, tunnel heading, status,
   connection switch, any extension notice and action, validation issue and Edit.
   For an active tunnel, Received, Sent, Last Handshake, Connected For, Download,
   Upload, peak download when present, Time window, pause or resume, then the
-  chart image with its Audio Graph. Each figure is one stop. The toolbar
+  chart image with its Audio Graph. Each figure is one stop. Then one stop per
+  peer: its position and state, with endpoint, last handshake, received, sent
+  and shortened public key as custom content. The toolbar
   contains Reconnect, Edit and More with Duplicate, Export, Diagnostics
   and Delete as policy allows.
-- **Empty dashboard** — Import, drop instruction, New Empty Tunnel, any
-  extension notice and inline error. A load failure gives a title, explanation
+- **Empty dashboard** — Import, drop instruction, Scan QR Code on Screen, New
+  Empty Tunnel, any extension notice and inline error. A load failure gives a title, explanation
   and Try Again. A managed empty list gives the assignment message.
 - **Menu bar** — Oxtun and aggregate state. The extra holds the heading,
   connection count, any extension notice, group headings, tunnel name and
@@ -48,8 +51,9 @@ identifier, label, title, value and frame.
 - **Diagnostics** — Heading, address inclusion and redaction note when
   available, report, DNS test, Resolve, result, Copy Report, Save Report, Done.
 - **Settings** — General and About tabs. General contains Open at login,
-  any error, Show in Dock, available update options, then command line tool
-  status and install or copy actions. About contains version, acknowledgements,
+  any error, Show in Dock, the notification option with a button to System
+  Settings when macOS has notifications off, available update options, then
+  command line tool status and install or copy actions. About contains version, acknowledgements,
   GotaTun and Sparkle descriptions with source and license links, then trademark.
 
 ## Contrast

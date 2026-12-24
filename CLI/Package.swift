@@ -2,6 +2,7 @@
 import PackageDescription
 
 let kit: Target.Dependency = .product(name: "OxtunKit", package: "OxtunKit")
+let qr: Target.Dependency = .product(name: "OxtunQR", package: "OxtunKit")
 
 let package = Package(
     name: "OxtunCLI",
@@ -18,7 +19,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "OxtunControl", dependencies: [kit], path: "Shared"),
-        .target(name: "OxtunCLI", dependencies: ["OxtunControl", kit], path: "Sources/OxtunCLI"),
+        .target(name: "OxtunCLI", dependencies: ["OxtunControl", kit, qr], path: "Sources/OxtunCLI"),
         .executableTarget(name: "oxtun", dependencies: ["OxtunCLI"], path: ".",
                           exclude: ["Shared", "Sources", "Tests"], sources: ["main.swift"]),
         .testTarget(name: "OxtunCLITests", dependencies: ["OxtunCLI", "OxtunControl", "oxtun", kit],

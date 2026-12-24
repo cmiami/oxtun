@@ -26,6 +26,7 @@ private struct GeneralSettings: View {
     private static let cliLink = "/usr/local/bin/\(OxtunProduct.commandName)"
     @State private var cliInstalled = false
     @State private var cliCommand: String?
+    @State private var notificationsDenied = false
 
     private func refreshCLI() {
         guard let cliPath else { return }
@@ -61,6 +62,14 @@ private struct GeneralSettings: View {
                         .onAppear { announce(error) }
                 }
                 Toggle("Show in Dock", isOn: $settings.showInDock)
+            }
+            Section {
+                Toggle("Notify when a tunnel fails, stops answering or recovers", isOn: $settings.notifications)
+                if settings.notifications, notificationsDenied {
+                    LabeledContent("Notifications are turned off in System Settings.") {
+                        Button("Open System Settings") { Self.openNotificationSettings() }
+                    }
+                }
             }
             if model.updates.isAvailable {
                 Section("Updates") {
@@ -98,6 +107,15 @@ private struct GeneralSettings: View {
             settings.refreshLaunchAtLogin()
             refreshCLI()
         }
+        .task {
+            // Sample runs never touch Notification Center.
+            if model.activator != nil { notificationsDenied = await Notifier.isDenied() }
+        }
+    }
+
+    private static func openNotificationSettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(OxtunIdentifiers.appBundleID)") else { return }
+        NSWorkspace.shared.open(url)
     }
 }
 

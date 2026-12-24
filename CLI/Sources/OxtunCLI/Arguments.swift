@@ -62,6 +62,7 @@ enum CommandTable {
                     details: "Use - as the file to read from standard input (requires --name).\n"
                         + "The tunnel is named after the file unless --name is given.",
                     options: [OptionSpec(name: "--name", value: .required("name"), help: "Name for the tunnel"),
+                              OptionSpec(name: "--qr", help: "The file is an image showing the configuration as a QR code"),
                               OptionSpec(name: "--replace", help: "Replace an existing tunnel of the same name")],
                     minArguments: 1, maxArguments: 1, completion: .file),
         CommandSpec(name: "remove", aliases: ["rm"], arguments: "<name>", summary: "Delete a tunnel",
@@ -101,7 +102,7 @@ enum Command: Equatable, Sendable {
     case up(String, wait: TimeInterval?)
     case down(String)
     case reconnect(String)
-    case importConfig(path: String, name: String?, replace: Bool)
+    case importConfig(path: String, name: String?, replace: Bool, qr: Bool = false)
     case remove(String, yes: Bool)
     case diagnostics(String)
     case genkey
@@ -237,7 +238,7 @@ enum ArgumentParser {
             if positionals[0] == "-" && name == nil {
                 throw UsageError(message: "reading from standard input needs --name", command: spec.name)
             }
-            invocation.command = .importConfig(path: positionals[0], name: name, replace: has("--replace"))
+            invocation.command = .importConfig(path: positionals[0], name: name, replace: has("--replace"), qr: has("--qr"))
         case "remove": invocation.command = .remove(positionals[0], yes: has("--yes"))
         case "diagnostics": invocation.command = .diagnostics(positionals[0])
         case "genkey": invocation.command = .genkey

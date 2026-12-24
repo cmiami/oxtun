@@ -22,11 +22,11 @@ struct TunnelDetailView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            form(plotHeight: min(max(geometry.size.height - Self.fixedHeight, 160), 420))
+            form(plotHeight: min(max(geometry.size.height - Self.fixedHeight - PeerList.height(peers: tunnel.config?.peers.count ?? 0), 160), 420))
         }
     }
 
-    /// Everything in the detail view except the plot itself, measured at default text size.
+    /// Everything in the detail view except the plot itself and the peers, measured at default text size.
     private static let fixedHeight: CGFloat = 270
 
     private func form(plotHeight: CGFloat) -> some View {
@@ -43,6 +43,9 @@ struct TunnelDetailView: View {
                     ThroughputGraph(live: store.live(tunnel.id), plotHeight: plotHeight)
                         .id(tunnel.id)
                         .padding(.vertical, 6)
+                }
+                Section {
+                    PeerList(live: store.live(tunnel.id), peers: tunnel.config?.peers ?? [])
                 }
             }
         }

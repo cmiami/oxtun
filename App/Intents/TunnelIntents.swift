@@ -136,6 +136,49 @@ struct GetTunnelStatusIntent: AppIntent {
     }
 }
 
+enum TunnelConnectionChange: String, AppEnum {
+    case connect, disconnect
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Action")
+    static let caseDisplayRepresentations: [TunnelConnectionChange: DisplayRepresentation] = [
+        .connect: "Connect", .disconnect: "Disconnect",
+    ]
+}
+
+/// System Settings › Focus › Focus Filters.
+struct TunnelFocusFilter: SetFocusFilterIntent {
+    static let title: LocalizedStringResource = "Connect or Disconnect Tunnel"
+    static let description = IntentDescription("Connects or disconnects a WireGuard tunnel when this Focus turns on.")
+
+    // Optional: when the Focus turns off, macOS performs the filter again with every parameter at its default.
+    @Parameter(title: "Tunnel") var tunnel: TunnelEntity?
+    @Parameter(title: "Action", default: .connect) var change: TunnelConnectionChange
+
+    var displayRepresentation: DisplayRepresentation {
+        guard let tunnel else { return DisplayRepresentation(title: "Connect or Disconnect Tunnel") }
+        return change == .connect ? DisplayRepresentation(title: "Connect \(tunnel.name)") : DisplayRepresentation(title: "Disconnect \(tunnel.name)")
+    }
+
+    func perform() async throws -> some IntentResult {
+        // No tunnel: the Focus has ended. The tunnel stays as it is, since the user may have changed it meanwhile.
+        guard let tunnel else { return .result() }
+        try await setTunnel(tunnel, connected: change == .connect)
+        return .result()
+    }
+}
+
+/// Leaves a running tunnel alone. One that is off is still disconnected, which keeps On Demand from starting it.
+@MainActor
+private func setTunnel(_ entity: TunnelEntity, connected: Bool) async throws {
+    _ = try await runTunnelAction(entity) { store, id in
+        if !connected {
+            await store.disconnect(id)
+        } else if store.tunnel(id)?.isOnOrStarting == false {
+            await store.connect(id, interactive: false)
+        }
+    }
+}
+
 struct OxtunShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: ConnectTunnelIntent(),
