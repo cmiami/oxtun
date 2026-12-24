@@ -130,6 +130,7 @@ struct Harness {
 enum Fake {
     static var calls: String { take(fake_copy_calls()) }
     static var endpoint: String { take(fake_copy_endpoint()) }
+    static var privateKey: String { take(fake_copy_private_key()) }
 
     private static func take(_ pointer: UnsafeMutablePointer<CChar>?) -> String {
         guard let pointer else { return "" }

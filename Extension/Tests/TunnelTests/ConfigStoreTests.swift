@@ -174,6 +174,96 @@ import Testing
         #expect(scratch.events.events().map(\.kind) == [.warning])
     }
 
+    // MARK: The app's listing
+
+    private func option(_ listing: TunnelListing) throws -> NSData {
+        try WireCodec.encode(listing) as NSData
+    }
+
+    /// Dates a stored copy as if it had been written `seconds` ago.
+    private func age(_ tunnel: UUID, by seconds: TimeInterval, in scratch: Scratch) throws {
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSinceNow: -seconds)],
+            ofItemAtPath: scratch.directory.appendingPathComponent("\(tunnel.uuidString).conf").path)
+    }
+
+    @Test func aStartDeletesTheCopiesOfTunnelsNotListed() throws {
+        let scratch = Scratch()
+        let started = UUID(), listed = UUID(), removed = UUID()
+        for tunnel in [started, listed, removed] {
+            try scratch.store.save("OLD", tunnelID: tunnel)
+            try age(tunnel, by: 60, in: scratch)
+        }
+        FileManager.default.createFile(atPath: scratch.directory.appendingPathComponent(".stale.tmp").path, contents: Data())
+        let listing = try option(TunnelListing(tunnelIDs: [started, listed], listedAt: Date()))
+        #expect(text(scratch.load(options: ["WgQuickConfig": "NEW" as NSString, "TunnelListing": listing], tunnel: started)) == "NEW")
+        #expect(scratch.files == [started, listed].map { "\($0.uuidString).conf" }.sorted())
+        #expect(scratch.store.load(tunnelID: started) == "NEW")
+    }
+
+    @Test func aStartKeepsItsOwnCopyEvenIfNotListed() throws {
+        let scratch = Scratch()
+        let started = UUID()
+        try scratch.store.save("STORED", tunnelID: started)
+        let listing = try option(TunnelListing(tunnelIDs: [], listedAt: Date(timeIntervalSinceNow: 60)))
+        #expect(text(scratch.load(options: ["TunnelListing": listing], tunnel: started)) == "STORED")
+        #expect(scratch.store.load(tunnelID: started) == "STORED")
+    }
+
+    @Test func storeOnlyStartsDeleteThemToo() throws {
+        let scratch = Scratch()
+        let saved = UUID(), removed = UUID()
+        try scratch.store.save("REMOVED", tunnelID: removed)
+        try age(removed, by: 60, in: scratch)
+        // The listing is from before `saved` was created; its own start still keeps it.
+        let listing = try option(TunnelListing(tunnelIDs: [], listedAt: Date(timeIntervalSinceNow: -30)))
+        #expect(isStoredOnly(scratch.load(
+            options: ["WgQuickConfig": "SAVED" as NSString, "StoreOnly": true as NSNumber, "TunnelListing": listing], tunnel: saved)))
+        #expect(scratch.files == ["\(saved.uuidString).conf"])
+    }
+
+    @Test func aCopyWrittenAfterTheListingIsKept() throws {
+        let scratch = Scratch()
+        let created = UUID(), removed = UUID()
+        try scratch.store.save("CREATED", tunnelID: created)
+        try scratch.store.save("REMOVED", tunnelID: removed)
+        try age(removed, by: 60, in: scratch)
+        // Listed before `created` had a configuration, delivered after its copy.
+        let listing = TunnelListing(tunnelIDs: [], listedAt: Date(timeIntervalSinceNow: -30))
+        #expect(ConfigSource.prune(listing, store: scratch.store) == .ok)
+        #expect(scratch.files == ["\(created.uuidString).conf"])
+        // A later listing without it means it is gone.
+        #expect(ConfigSource.prune(TunnelListing(tunnelIDs: [], listedAt: Date(timeIntervalSinceNow: 1)), store: scratch.store) == .ok)
+        #expect(scratch.files.isEmpty)
+    }
+
+    @Test func withoutAReadableListingNothingIsDeleted() throws {
+        let scratch = Scratch()
+        let other = UUID(), started = UUID()
+        for tunnel in [other, started] {
+            try scratch.store.save("KEPT", tunnelID: tunnel)
+            try age(tunnel, by: 60, in: scratch)
+        }
+        #expect(text(scratch.load(options: nil, tunnel: started)) == "KEPT")
+        let broken = Data(#"{"listedAt":9999999999,"tunnelIDs":["x"]}"#.utf8) as NSData
+        #expect(text(scratch.load(options: ["TunnelListing": broken], tunnel: started)) == "KEPT")
+        #expect(scratch.files.count == 2)
+    }
+
+    @Test func aCopyThatCannotBeDeletedIsReported() throws {
+        let scratch = Scratch()
+        #expect(ConfigSource.prune(TunnelListing(tunnelIDs: [], listedAt: Date()), store: scratch.store) == .ok)
+        let stuck = UUID(), removed = UUID()
+        // unlink refuses a directory.
+        try FileManager.default.createDirectory(
+            at: scratch.directory.appendingPathComponent("\(stuck.uuidString).conf"), withIntermediateDirectories: true)
+        try scratch.store.save("REMOVED", tunnelID: removed)
+        guard case .failure = ConfigSource.prune(TunnelListing(tunnelIDs: [], listedAt: Date(timeIntervalSinceNow: 1)), store: scratch.store)
+        else { return #expect(Bool(false), "the failure was not reported") }
+        // The rest is deleted all the same.
+        #expect(scratch.files == ["\(stuck.uuidString).conf"])
+    }
+
     // MARK: The store message, used while a tunnel is connected
 
     @Test func messageStoresAndDeletesOneTunnelsCopy() throws {

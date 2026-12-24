@@ -11,7 +11,7 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t released = PTHREAD_COND_INITIALIZER;
 
 static long live, next_handle = 0x1000;
-static char public_key[128], endpoint[128], calls[512];
+static char private_key[128], public_key[128], endpoint[128], calls[512];
 static int has_session, handshake_pending, transport_up = 1, tun_closed, drop_on_rebind;
 static long age = -1;
 static int null_stats, rebind_failures, reconfigure_mode, blocked;
@@ -43,6 +43,7 @@ static void copy_value(const char *json, const char *key, char *out, size_t size
 static void read_document(const char *json) {
     const char *index = strstr(json, "\"bind_interface_index\":");
     bind_index = index ? atoi(index + strlen("\"bind_interface_index\":")) : 0;
+    copy_value(json, "\"private_key\":\"", private_key, sizeof private_key);
     copy_value(json, "\"public_key\":\"", public_key, sizeof public_key);
     copy_value(json, "\"endpoint\":\"", endpoint, sizeof endpoint);
 }
@@ -62,7 +63,7 @@ void fake_reset(void) {
         has_session = 0; handshake_pending = 0; age = -1; transport_up = 1; tun_closed = 0;
         drop_on_rebind = 0; null_stats = 0; rebind_failures = 0; reconfigure_mode = 0;
         blocked = 0; rebinds = 0; stats_calls = 0; starts = 0; stops = 0; misuse = 0;
-        bind_index = -1; calls[0] = 0; endpoint[0] = 0;
+        bind_index = -1; calls[0] = 0; endpoint[0] = 0; private_key[0] = 0;
         pthread_cond_broadcast(&released);
     });
 }
@@ -82,6 +83,7 @@ void fake_release_stats(void) { LOCKED({ blocked = 0; pthread_cond_broadcast(&re
 char *fake_copy_calls(void) { char *copy; LOCKED(copy = strdup(calls)); return copy; }
 void fake_clear_calls(void) { LOCKED(calls[0] = 0); }
 char *fake_copy_endpoint(void) { char *copy; LOCKED(copy = strdup(endpoint)); return copy; }
+char *fake_copy_private_key(void) { char *copy; LOCKED(copy = strdup(private_key)); return copy; }
 
 static int read_counter(const int *counter) { int value; LOCKED(value = *counter); return value; }
 int fake_rebinds(void) { return read_counter(&rebinds); }

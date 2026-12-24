@@ -33,6 +33,10 @@ public enum OxtunIdentifiers {
     /// delete the stored copy when no configuration is supplied, then end the start without
     /// bringing a tunnel up.
     public static let startOptionStoreOnlyKey = "StoreOnly"
+    /// Start-option key (Data, a `TunnelListing` encoded with `WireCodec`): the extension drops
+    /// its copies of tunnels that are not listed. It accompanies every start the app makes with
+    /// its own options; starts made by macOS carry none, and then nothing is dropped.
+    public static let startOptionListingKey = "TunnelListing"
     /// NSError code (domain `extensionBundleID`) that ends a store-only start: the
     /// configuration was stored and no tunnel was brought up. The app treats it as success.
     public static let storeOnlyCompletedErrorCode = 10
@@ -318,6 +322,23 @@ public enum ProviderRequest: Sendable, Codable, Equatable {
     /// Store `wgQuick` as the extension's copy for `tunnelID`, or delete that copy when
     /// `wgQuick` is nil, without affecting the running tunnel. Answered with `.ok` or `.failure`.
     case store(tunnelID: String, wgQuick: String?)
+    /// Delete the extension's copies of all tunnels that are not listed, without affecting the
+    /// running tunnel. Answered with `.ok` or `.failure`.
+    case prune(TunnelListing)
+}
+
+/// Every tunnel that had a VPN configuration when the app listed them.
+public struct TunnelListing: Sendable, Codable, Equatable {
+    public var tunnelIDs: Set<UUID>
+    /// When the listing began, in seconds since 1970 (`WireCodec` dates are whole seconds). A
+    /// tunnel's configuration is saved before its copy is handed over, so a copy written earlier
+    /// than this belongs to a listed tunnel or a deleted one; about a later copy the listing says nothing.
+    public var listedAt: TimeInterval
+
+    public init(tunnelIDs: Set<UUID>, listedAt: Date) {
+        self.tunnelIDs = tunnelIDs
+        self.listedAt = listedAt.timeIntervalSince1970
+    }
 }
 
 public enum ProviderResponse: Sendable, Codable, Equatable {

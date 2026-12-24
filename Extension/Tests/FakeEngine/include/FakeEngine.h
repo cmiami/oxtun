@@ -34,6 +34,8 @@ int fake_logger_installs(void);
 int fake_bind_index(void);
 /// The first peer endpoint of the last document received; empty if none. The caller frees it.
 char *fake_copy_endpoint(void);
+/// The first private key of the last document received, as written there. The caller frees it.
+char *fake_copy_private_key(void);
 /// Calls made on a handle that was not the live one.
 int fake_misuse(void);
 

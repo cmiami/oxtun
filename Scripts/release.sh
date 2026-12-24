@@ -223,8 +223,8 @@ step "Check the bundle"
 [[ "$(plist "$INFO" SUFeedURL)" == https://* ]] || die "SUFeedURL is not an https URL"
 [[ -n "$(plist "$INFO" SUPublicEDKey)" ]] || die "SUPublicEDKey is empty"
 [[ "$(plist "$INFO" SUPublicEDKey)" == "$UPDATE_KEY" ]] || die "SUPublicEDKey is not the configured update key"
-# Signed feed, no fallback to an unsigned one after it fails, downloads checked before extraction.
-for pair in SURequireSignedFeed=true SUSignedFeedFailureExpirationInterval=0 SUVerifyUpdateBeforeExtraction=true; do
+# Signed feed, no fallback to an unsigned one after it fails, downloads checked before extraction, no packages.
+for pair in SURequireSignedFeed=true SUSignedFeedFailureExpirationInterval=0 SUVerifyUpdateBeforeExtraction=true SUAllowsPackageUpdates=false; do
     [[ "$(plist "$INFO" "${pair%=*}")" == "${pair#*=}" ]] || die "Info.plist: ${pair%=*} is not ${pair#*=}"
 done
 [[ -d "$TUNNEL" ]] || die "no system extension at Contents/Library/SystemExtensions/$TUNNEL_ID.systemextension"

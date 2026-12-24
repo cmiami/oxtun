@@ -53,7 +53,7 @@ private final class FakeBackend: TunnelBackend {
             return statusReply
         case .events: return eventReplies.isEmpty ? .ok : eventReplies.removeFirst()
         case .reconnect: return reconnectReplies.isEmpty ? .ok : reconnectReplies.removeFirst()
-        case .store: return .ok
+        case .store, .prune: return .ok
         }
     }
 }
@@ -214,6 +214,39 @@ private func untilHolding(_ backend: FakeBackend) async {
         backend.onStateChange?(own.id, .disconnected)
         await resume.value
         #expect(backend.started == [own.id])
+    }
+}
+
+@MainActor
+@Suite struct RemovedTunnelSweepTests {
+    private let kept = UUID(), removed = UUID()
+
+    private func forgotten(_ reply: ProviderResponse?, mayForget: Bool = true) async -> [UUID] {
+        let listing = TunnelListing(tunnelIDs: [kept], listedAt: Date())
+        var sent: [ProviderRequest] = [], forgotten: [UUID] = []
+        await RemovedTunnelSweep.run(
+            listing: listing, stored: [kept, removed],
+            send: { request in
+                sent.append(request)
+                guard let reply else { throw BackendError.timedOut }
+                return reply
+            },
+            mayForget: { _ in mayForget }, forget: { forgotten.append($0) })
+        #expect(sent == [.prune(listing)])
+        return forgotten
+    }
+
+    @Test func onlyUnlistedTunnelsAreForgottenOnceTheExtensionConfirms() async {
+        #expect(await forgotten(.ok) == [removed])
+    }
+
+    @Test func nothingIsForgottenUntilTheExtensionConfirms() async {
+        #expect(await forgotten(.failure("Unreadable request")).isEmpty)
+        #expect(await forgotten(nil).isEmpty)
+    }
+
+    @Test func aTunnelSavedMeanwhileIsNotForgotten() async {
+        #expect(await forgotten(.ok, mayForget: false).isEmpty)
     }
 }
 

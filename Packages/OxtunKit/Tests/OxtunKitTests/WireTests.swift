@@ -215,9 +215,22 @@ private let wireDate = Date(timeIntervalSince1970: 1_800_000_000)
     @Test func providerRequests() throws {
         for request in [ProviderRequest.status, .events, .reconnect,
                         .store(tunnelID: UUID().uuidString, wgQuick: "[Interface]"),
-                        .store(tunnelID: UUID().uuidString, wgQuick: nil)] {
+                        .store(tunnelID: UUID().uuidString, wgQuick: nil),
+                        .prune(TunnelListing(tunnelIDs: [UUID(), UUID()], listedAt: Date())),
+                        .prune(TunnelListing(tunnelIDs: [], listedAt: wireDate))] {
             #expect(try roundTrip(request) == request)
         }
+    }
+
+    /// One unreadable ID must void the listing, not shorten it: what is missing gets deleted.
+    @Test func aListingWithABadIDIsRefused() throws {
+        let first = UUID(), second = UUID()
+        func decode(_ last: String) throws -> TunnelListing {
+            let json = #"{"listedAt":1,"tunnelIDs":["\#(first.uuidString)","\#(last)"]}"#
+            return try WireCodec.decode(TunnelListing.self, from: Data(json.utf8))
+        }
+        #expect(try decode(second.uuidString).tunnelIDs == [first, second])
+        #expect(throws: DecodingError.self) { try decode("x") }
     }
 
     @Test func providerResponses() throws {

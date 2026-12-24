@@ -146,6 +146,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             case .store(let tunnelID, let wgQuick):
                 // Only the files change; the running session is not involved.
                 response = ConfigSource.store(tunnelID: tunnelID, wgQuick: wgQuick, store: try? ConfigStore.standard())
+            case .prune(let listing):
+                response = ConfigSource.prune(listing, store: try? ConfigStore.standard())
             }
         } catch {
             response = .failure("Unreadable request: \(error.localizedDescription)")

@@ -168,7 +168,7 @@ final class Engine: Sendable {
 
     // MARK: - Helpers
 
-    static func encode(_ config: EngineConfig) throws -> String {
+    private static func encode(_ config: EngineConfig) throws -> String {
         // Contains the private key: never log this string.
         let encoder = JSONEncoder()
         // Base64 keys contain `/`. Escaped, the engine's parser would unescape them into a buffer it does not scrub.

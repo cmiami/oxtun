@@ -191,7 +191,7 @@ final class DemoBackend: TunnelBackend {
             log(&entry, .reconnect, "Reconnect requested, endpoints re-resolved")
             log(&entry, .handshake, "Handshake completed with peer 1")
             return .ok
-        case .store:
+        case .store, .prune:
             return .ok
         }
     }

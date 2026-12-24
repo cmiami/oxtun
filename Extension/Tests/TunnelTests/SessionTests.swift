@@ -17,13 +17,14 @@ import os
         #expect(Engine.version.hasPrefix("fake-engine"))
     }
 
-    @Test func keysReachTheEngineWithoutEscapes() throws {
+    @Test func keysReachTheEngineWithoutEscapes() async throws {
         let key = try #require(WGKey(rawValue: Data(repeating: 0xFF, count: 32)))
         #expect(key.base64.contains("/"))
-        let text = try Engine.encode(EngineConfig(
-            privateKey: key, mtu: 1420, peers: [EngineConfig.Peer(publicKey: key, presharedKey: key)]))
-        #expect(text.contains(key.base64))
-        #expect(!text.contains("\\"))
+        let engine = try await Engine.start(
+            config: EngineConfig(privateKey: key, mtu: 1420, peers: [EngineConfig.Peer(publicKey: key)]), tunFD: -1)
+        // The fake keeps the document's bytes as they are, so an escape would show.
+        #expect(Fake.privateKey == key.base64)
+        await engine.stop(timeout: 5)
     }
 
     // MARK: Health over a session's life

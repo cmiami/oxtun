@@ -36,11 +36,11 @@ struct ConfigStore: Sendable {
         try prepareDirectory()
         // Left by an interrupted save: they may hold a private key.
         for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-        where name.hasSuffix(".tmp") {
+        where name.hasSuffix(Self.temporarySuffix) {
             unlink(directory.appendingPathComponent(name).path)
         }
         let target = fileURL(for: tunnelID)
-        let temporary = directory.appendingPathComponent(".\(UUID().uuidString).tmp")
+        let temporary = directory.appendingPathComponent(".\(UUID().uuidString)\(Self.temporarySuffix)")
         // Created 0600 from the first byte, then renamed over the old copy, so
         // there is never a readable or half-written file under the final name.
         let descriptor = open(temporary.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
@@ -71,7 +71,44 @@ struct ConfigStore: Sendable {
         }
     }
 
+    /// Deletes every copy that is neither in `tunnelIDs` nor written at or after `date`, and what
+    /// interrupted saves left. Goes through all files, then throws the first failure.
+    ///
+    /// The files are only unlinked. Overwriting them first would promise nothing: neither APFS
+    /// (snapshots, clones) nor the SSD guarantees that new data lands on the old blocks.
+    /// - Returns: the number of files deleted.
+    @discardableResult
+    func prune(keeping tunnelIDs: Set<UUID>, writtenBefore date: TimeInterval) throws -> Int {
+        try Self.turns.withLock {
+            guard access(directory.path, F_OK) == 0 else {
+                if errno == ENOENT { return 0 }
+                throw posixError()
+            }
+            var deleted = 0
+            var failure: NSError?
+            for name in try FileManager.default.contentsOfDirectory(atPath: directory.path) {
+                let path = directory.appendingPathComponent(name).path
+                if !name.hasSuffix(Self.temporarySuffix) {
+                    let file = name as NSString
+                    guard file.pathExtension == Self.fileExtension,
+                          let id = UUID(uuidString: file.deletingPathExtension), !tunnelIDs.contains(id) else { continue }
+                    var info = stat()
+                    guard lstat(path, &info) == 0 else {
+                        failure = failure ?? posixError()
+                        continue
+                    }
+                    let written = TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1e9
+                    guard written < date else { continue }
+                }
+                if unlink(path) == 0 { deleted += 1 } else if errno != ENOENT { failure = failure ?? posixError() }
+            }
+            if let failure { throw failure }
+            return deleted
+        }
+    }
+
     private static let fileExtension = "conf"
+    private static let temporarySuffix = ".tmp"
 
     /// The file name is rebuilt from the parsed UUID, so a tunnel id can never
     /// name a path outside the directory.

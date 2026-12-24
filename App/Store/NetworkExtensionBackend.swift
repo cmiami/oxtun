@@ -23,6 +23,8 @@ final class NetworkExtensionBackend: TunnelBackend {
     private var savesInFlight = 0
     /// Counts saves begun, so a load that overlapped one is not taken for the whole list.
     private var savesBegun = 0
+    /// The tunnels found by the last load; nil before the first, and when a save overlapped it.
+    private var listing: TunnelListing?
 
     init() {
         let center = NotificationCenter.default
@@ -56,6 +58,7 @@ final class NetworkExtensionBackend: TunnelBackend {
 
     func loadAll() async throws -> [BackendTunnel] {
         let savesBefore = savesBegun
+        let listedAt = Date()
         // Configurations are delivered secrets, so only those of this app's own extension count.
         let loaded = try await NETunnelProviderManager.loadAllFromPreferences().filter {
             ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == OxtunIdentifiers.extensionBundleID
@@ -110,7 +113,13 @@ final class NetworkExtensionBackend: TunnelBackend {
         // A profile's tunnel can connect on demand before the user does anything.
         if !profileInstalled.isEmpty { extensionWillBeNeeded() }
         lastStates = lastStates.filter { managers[$0.key] != nil }
-        if savesBegun == savesBefore { Task { await eraseRemovedTunnels() } }
+        // From all configurations, shown or not: the extension deletes the copy of any tunnel missing here.
+        let listed = loaded.compactMap {
+            (($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration?[OxtunIdentifiers.providerConfigTunnelIDKey] as? String)
+                .flatMap(UUID.init(uuidString:))
+        }
+        listing = savesBegun == savesBefore ? TunnelListing(tunnelIDs: Set(listed), listedAt: listedAt) : nil
+        Task { await eraseRemovedTunnels() }
         return result.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
@@ -160,17 +169,16 @@ final class NetworkExtensionBackend: TunnelBackend {
     func remove(id: UUID) async throws {
         guard !profileInstalled.contains(id) else { throw BackendError.managed }
         guard let manager = managers[id] else { throw BackendError.tunnelNotFound }
-        for _ in 0..<30 where manager.connection.status != .disconnected && manager.connection.status != .invalid {
+        // While any tunnel is coming up or going down the extension cannot be reached (see deliver).
+        for _ in 0..<30 where !(Self.isDown(manager) && managers.values.allSatisfy { Self.isDown($0) || Self.isUp($0) }) {
             try? await Task.sleep(for: .milliseconds(100))
         }
         // The extension's copy goes first, while this tunnel's configuration can still carry the request.
-        // If it cannot be reached, the Keychain item stays as the record of a copy left to erase: it is
-        // erased, and the item deleted, once a tunnel is connected (see eraseRemovedTunnels).
-        if (try? await deliver(nil, for: id, through: manager)) != nil {
-            // The Keychain item goes before the configuration: a tunnel whose item could not be deleted
-            // stays listed, so it can be deleted again, instead of leaving its key behind unseen.
-            try KeychainStore.delete(id)
-        }
+        // If it cannot be reached, the copy goes with the next listing it is sent, which lacks this tunnel.
+        try? await deliver(nil, for: id, through: manager)
+        // The Keychain item goes before the configuration: a tunnel whose item could not be deleted
+        // stays listed, so it can be deleted again, instead of leaving its key behind unseen.
+        try KeychainStore.delete(id)
         savesInFlight += 1
         defer { savesInFlight -= 1 }
         try await Self.callback { manager.removeFromPreferences(completionHandler: $0) }
@@ -202,7 +210,7 @@ final class NetworkExtensionBackend: TunnelBackend {
         }
         // Options travel to the extension in memory. It keeps its own copy for starts the system makes
         // (on demand, System Settings).
-        try manager.connection.startVPNTunnel(options: [OxtunIdentifiers.wgQuickConfigKey: text as NSString])
+        try manager.connection.startVPNTunnel(options: listingOption.merging([OxtunIdentifiers.wgQuickConfigKey: text as NSString]) { $1 })
     }
 
     func handOver(id: UUID, waitForSetup: Bool) async throws {
@@ -239,6 +247,14 @@ final class NetworkExtensionBackend: TunnelBackend {
         }
     }
 
+    private static func isDown(_ manager: NETunnelProviderManager) -> Bool {
+        manager.connection.status == .disconnected || manager.connection.status == .invalid
+    }
+
+    private static func isUp(_ manager: NETunnelProviderManager) -> Bool {
+        manager.connection.status == .connected || manager.connection.status == .reasserting
+    }
+
     /// A tunnel connected now, whose extension can take a store request.
     private var connectedTunnel: UUID? {
         managers.first { $0.value.connection.status == .connected || $0.value.connection.status == .reasserting }?.key
@@ -260,17 +276,25 @@ final class NetworkExtensionBackend: TunnelBackend {
         try await storeOnlyStart(manager, text: text)
     }
 
-    /// Keychain items whose VPN configuration is gone (removed in System Settings, or deleted while the
-    /// extension could not be reached): the extension's copy is erased through a connected tunnel, then the item.
+    /// Tunnels whose VPN configuration is gone (removed in System Settings, or deleted while the extension
+    /// could not be reached): a connected tunnel's extension drops their copies, then their Keychain items go.
     private func eraseRemovedTunnels() async {
-        guard savesInFlight == 0, let running = connectedTunnel, let stored = try? KeychainStore.storedIDs() else { return }
-        for id in stored where managers[id] == nil {
-            guard (try? await send(.store(tunnelID: id.uuidString, wgQuick: nil), to: running)) == .ok,
-                  // A save that began meanwhile may be writing this very item.
-                  savesInFlight == 0, managers[id] == nil else { continue }
-            try? KeychainStore.delete(id)
-            defaults.removeObject(forKey: preferencesKey(id))
-        }
+        guard savesInFlight == 0, let listing, let running = connectedTunnel else { return }
+        await RemovedTunnelSweep.run(
+            listing: listing, stored: (try? KeychainStore.storedIDs()) ?? [],
+            send: { try await self.send($0, to: running) },
+            // A save that began meanwhile may be writing this very item; a newer load does its own sweep.
+            mayForget: { self.savesInFlight == 0 && self.listing == listing && self.managers[$0] == nil },
+            forget: { id in
+                try? KeychainStore.delete(id)
+                self.defaults.removeObject(forKey: self.preferencesKey(id))
+            })
+    }
+
+    /// The last listing as a start option; empty when there is none to go by.
+    private var listingOption: [String: NSObject] {
+        guard let listing, let data = try? WireCodec.encode(listing) else { return [:] }
+        return [OxtunIdentifiers.startOptionListingKey: data as NSData]
     }
 
     /// Starts the extension only to store `text`, or with no text to delete the stored copy. The extension
@@ -282,7 +306,8 @@ final class NetworkExtensionBackend: TunnelBackend {
             manager.isOnDemandEnabled = false
             try await persist(manager)
         }
-        var options: [String: NSObject] = [OxtunIdentifiers.startOptionStoreOnlyKey: true as NSNumber]
+        var options = listingOption
+        options[OxtunIdentifiers.startOptionStoreOnlyKey] = true as NSNumber
         if let text { options[OxtunIdentifiers.wgQuickConfigKey] = text as NSString }
         // The last error may still be the success of an earlier hand-over; then only a start seen running counts.
         let earlierStored = await Self.endedAsStored(manager.connection)
@@ -387,6 +412,8 @@ final class NetworkExtensionBackend: TunnelBackend {
             if lastStates[id] != state {
                 lastStates[id] = state
                 onStateChange?(id, state)
+                // Starts made by macOS bring the extension no listing.
+                if state == .connected { Task { await eraseRemovedTunnels() } }
             }
         }
     }

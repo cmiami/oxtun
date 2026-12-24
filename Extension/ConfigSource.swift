@@ -25,12 +25,15 @@ enum ConfigSource {
     ///     then stored for later option-less starts);
     ///  3. the copy stored by an earlier start, for on-demand and
     ///     system-initiated starts.
+    ///
+    /// Copies of tunnels missing from the app's listing, if the options have one, are deleted last.
     static func load(options: [String: Any]?, providerConfiguration: [String: Any]?, serverAddress: String?,
                      store: ConfigStore?, events: EventLog) -> Outcome {
         let storeOnly = options?[OxtunIdentifiers.startOptionStoreOnlyKey] as? Bool == true
         let idString = providerConfiguration?[OxtunIdentifiers.providerConfigTunnelIDKey] as? String
         let tunnelID = idString.flatMap { UUID(uuidString: $0) }
         let name = tunnelName(tunnelID: idString, serverAddress: serverAddress)
+        defer { prune(listing: options?[OxtunIdentifiers.startOptionListingKey], keeping: tunnelID, store: store) }
 
         if let text = text(providerConfiguration?[OxtunIdentifiers.wgQuickConfigKey]) {
             if storeOnly { return .failed(.storeFailed("this tunnel is installed by a profile")) }
@@ -81,6 +84,30 @@ enum ConfigSource {
         } catch {
             return .failure("Could not store the tunnel configuration: \(error.localizedDescription)")
         }
+    }
+
+    /// The app's listing, sent while a tunnel is connected: copies of tunnels not in it are deleted.
+    static func prune(_ listing: TunnelListing, store: ConfigStore?) -> ProviderResponse {
+        guard let store else { return .failure("The configuration store is unavailable.") }
+        do {
+            let deleted = try store.prune(keeping: listing.tunnelIDs, writtenBefore: listing.listedAt)
+            if deleted > 0 { Log.provider.info("\(deleted, privacy: .public) stored configurations of removed tunnels deleted") }
+            return .ok
+        } catch {
+            return .failure("Could not delete stored tunnel configurations: \(error.localizedDescription)")
+        }
+    }
+
+    /// The listing in a start's options. No listing, or one that cannot be read, deletes nothing;
+    /// a failure is only logged, since the start does not depend on it and the next listing tries again.
+    private static func prune(listing option: Any?, keeping tunnelID: UUID?, store: ConfigStore?) {
+        guard let option else { return }
+        guard let data = option as? Data, var listing = try? WireCodec.decode(TunnelListing.self, from: data) else {
+            Log.provider.warning("tunnel listing unreadable; no stored configuration deleted")
+            return
+        }
+        if let tunnelID { listing.tunnelIDs.insert(tunnelID) }
+        if case .failure(let message) = prune(listing, store: store) { Log.provider.errorRedacted(message) }
     }
 
     /// Saves `wgQuick` as the copy for `tunnelID`, or deletes that copy when there is no text.

@@ -91,26 +91,40 @@ one `<UUID>.conf` per tunnel, in a 0700 directory with 0600 files written
 through a temporary file and a rename. For a system extension they belong to
 root.
 
-The copy of a deleted tunnel is erased by tunnel ID. The extension never looks
-for leftovers itself: no start or `.store` message lists the tunnels that still
-exist. A copy is erased in one of these ways:
+Deleting a tunnel in the app erases its copy by ID before the VPN
+configuration is removed: a `.store` message without text when some tunnel is
+connected, otherwise a `StoreOnly` start without text. The Keychain item is
+deleted too, whether or not the extension could be reached. A stop with the
+reason "configuration removed" also erases that tunnel's copy.
 
-- Deleting a tunnel in the app sends the extension an erase request for its ID
-  before the VPN configuration is removed: a `.store` message without text when
-  some tunnel is connected, otherwise a `StoreOnly` start without text. Once
-  the copy is erased, the app deletes the Keychain item too.
-- If that request fails, the tunnel is deleted all the same, but its Keychain
-  item stays as the record of a copy left to erase. Whenever the app loads its
-  tunnels (at launch, after a change to the VPN configurations) while a tunnel
-  is connected, it sends a `.store` message without text for each Keychain item
-  that has no VPN configuration, then deletes the item. A tunnel connecting
-  does not by itself cause a load.
-- A stop with the reason "configuration removed" makes the extension erase that
-  tunnel's copy.
+Whatever those miss (the extension could not be reached, or a tunnel that was
+not running was removed in System Settings) is found by comparison. Each time
+the app loads its tunnels it makes a listing: the IDs of all VPN configurations
+of this app, including those hidden in managed mode, and the time the load
+began. The extension deletes every copy that is not listed, unless the copy was
+written after that time. It gets the listing:
 
-A tunnel removed in System Settings while it is not running therefore leaves
-its copy and its Keychain item until such a load. A copy whose Keychain item is
-gone is not found again.
+- in the options of every start the app makes for a tunnel of its own,
+  `StoreOnly` starts included;
+- in a `.prune` message when the app loads its tunnels while one is connected,
+  and when a tunnel becomes connected, which covers starts made by macOS. Once
+  the extension confirms, the app deletes the Keychain items of unlisted
+  tunnels.
+
+The time protects a tunnel created after the listing was made. A tunnel's VPN
+configuration is always saved before its copy is handed over, so a copy older
+than the listing belongs to a listed tunnel or to a deleted one. No listing, or
+one that cannot be read, deletes nothing. The app makes none when loading fails
+or when a save overlapped the load. Tunnels delivered by MDM have no copy to
+lose.
+
+A leftover copy therefore stays until the app next starts, saves or deletes a
+tunnel with the extension reachable, or runs while a tunnel is connected. If
+the last tunnel is deleted while the extension cannot be reached, that is not
+before another tunnel is added.
+
+Copies are unlinked, not overwritten first: neither APFS (snapshots, clones) nor
+the SSD guarantees that an overwrite lands on the old blocks.
 
 The app turns on-demand on for a tunnel only after the extension holds the
 current text; a manual stop turns it off, and the next start from the app
@@ -363,6 +377,7 @@ The app updates itself with Sparkle 2, pinned to one version in `project.yml`.
 | --- | --- |
 | Feed | `https://oxtun.com/appcast.xml` (`SUFeedURL`) |
 | Signatures | EdDSA. The feed must be signed (`SURequireSignedFeed`), with no fallback when its signature fails (`SUSignedFeedFailureExpirationInterval` 0). A download is verified before it is extracted (`SUVerifyUpdateBeforeExtraction`): its EdDSA signature must match `SUPublicEDKey`, or, for key rotation, the disk image must be signed with Developer ID by the installed app's team and its EdDSA signature must match the key in the new app. |
+| Packages | Refused (`SUAllowsPackageUpdates` false): updates ship only as disk images, and Sparkle does not check a package for a downgrade. |
 | Public key | `SUPublicEDKey`, from the build setting `OXTUN_UPDATE_PUBLIC_KEY`. A Release build stops without it. |
 | Checks | At launch and every 24 hours, when automatic checks are on. No system profile is sent. |
 | Debug builds | The updater is off unless a test feed is named in the environment. |
