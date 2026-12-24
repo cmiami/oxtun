@@ -3175,6 +3175,65 @@
         }
       }
     },
+    "All domains": {
+      "comment": "Tunnel editor. Placeholder text of the empty Use DNS Only For field.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Domains"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los dominios"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los dominios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les domaines"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのドメイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 도메인"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os domínios"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все домены"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有域"
+          }
+        }
+      }
+    },
     "All except those listed": {
       "comment": "Tunnel editor. Choice for Wi-Fi networks: connect automatically on every network but the listed ones.",
       "localizations": {
@@ -3289,6 +3348,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "所有流量"
+          }
+        }
+      }
+    },
+    "All traffic goes through the tunnel, but its DNS is limited to some domains. Other lookups may go to the network’s own DNS servers, outside the tunnel and unencrypted.": {
+      "comment": "Problem found in a tunnel’s configuration; shown in the editor footer, the tunnel’s notice and after an import.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der gesamte Datenverkehr läuft durch den Tunnel, aber dessen DNS ist auf bestimmte Domains beschränkt. Andere Abfragen gehen möglicherweise außerhalb des Tunnels und unverschlüsselt an die DNS-Server des Netzwerks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo el tráfico pasa por el túnel, pero su DNS está limitado a algunos dominios. Las demás consultas podrían ir a los servidores DNS de la red, fuera del túnel y sin cifrar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo el tráfico pasa por el túnel, pero su DNS está limitado a algunos dominios. Las demás consultas podrían ir a los servidores DNS de la red, fuera del túnel y sin encriptar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le trafic passe par le tunnel, mais son DNS est limité à certains domaines. Les autres requêtes peuvent être envoyées aux serveurs DNS du réseau, hors du tunnel et sans chiffrement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのトラフィックがトンネルを通りますが、トンネルのDNSは一部のドメインに限定されています。その他のルックアップは、トンネルの外で暗号化されずにネットワークのDNSサーバへ送られることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 트래픽이 터널을 통과하지만 터널의 DNS는 일부 도메인으로 제한되어 있습니다. 다른 조회는 터널 외부에서 암호화되지 않은 상태로 네트워크의 DNS 서버로 전송될 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo o tráfego passa pelo túnel, mas o DNS dele está limitado a alguns domínios. As outras consultas podem ir para os servidores DNS da rede, fora do túnel e sem criptografia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Весь трафик идет через туннель, но его DNS ограничен некоторыми доменами. Остальные запросы могут отправляться на DNS-серверы сети вне туннеля и без шифрования."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有流量都通过隧道，但隧道的DNS仅限于部分域。其他查询可能会在隧道外以未加密方式发送到网络自身的DNS服务器。"
           }
         }
       }
@@ -3584,6 +3702,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "需由管理员在此Mac上允许%@网络扩展。"
+          }
+        }
+      }
+    },
+    "An https:// address or tls:// and a host name. The server’s IP addresses can follow, separated by commas.": {
+      "comment": "Tunnel editor. Tooltip and VoiceOver hint of the Encrypted DNS Server field. Do not translate https:// or tls://.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine https://-Adresse oder tls:// und ein Hostname. Danach können durch Kommas getrennt die IP-Adressen des Servers folgen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una dirección https:// o tls:// y un nombre de host. Después pueden ir las direcciones IP del servidor, separadas por comas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una dirección https:// o tls:// y un nombre de host. Después pueden ir las direcciones IP del servidor, separadas por comas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une adresse https:// ou tls:// et un nom d’hôte. Les adresses IP du serveur peuvent suivre, séparées par des virgules."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://のアドレス、またはtls://とホスト名。続けてサーバのIPアドレスをカンマ区切りで入力できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https:// 주소 또는 tls://와 호스트 이름입니다. 그 뒤에 서버의 IP 주소를 쉼표로 구분하여 입력할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um endereço https:// ou tls:// e um nome de host. Os endereços IP do servidor podem vir em seguida, separados por vírgulas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес https:// или tls:// и имя хоста. Далее через запятую можно указать IP-адреса сервера."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://地址，或tls://加主机名。之后可填写服务器的IP地址，以逗号分隔。"
           }
         }
       }
@@ -6269,8 +6446,67 @@
         }
       }
     },
+    "Custom…": {
+      "comment": "Tunnel editor. Last choice in the DNS Provider menu: enter the address of another encrypted DNS server.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisé…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 설정…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другой…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义…"
+          }
+        }
+      }
+    },
     "DNS": {
-      "comment": "Tunnel editor. Label of the DNS servers and search domains field.",
+      "comment": "Tunnel editor. Label of the choice between plain and encrypted DNS.",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6324,6 +6560,183 @@
           "stringUnit": {
             "state": "translated",
             "value": "DNS"
+          }
+        }
+      }
+    },
+    "DNS is limited to some domains, but there is no DNS server. Add one or choose encrypted DNS.": {
+      "comment": "Problem found in a tunnel’s configuration; shown in the editor footer, the tunnel’s notice and after an import.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS ist auf bestimmte Domains beschränkt, aber es gibt keinen DNS-Server. Füge einen hinzu oder wähle verschlüsseltes DNS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El DNS está limitado a algunos dominios, pero no hay ningún servidor DNS. Añade uno o elige DNS cifrado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El DNS está limitado a algunos dominios, pero no hay ningún servidor DNS. Agrega uno o elige DNS encriptado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le DNS est limité à certains domaines, mais il n’y a aucun serveur DNS. Ajoutez-en un ou choisissez le DNS chiffré."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNSが一部のドメインに限定されていますが、DNSサーバがありません。サーバを追加するか、暗号化DNSを選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS가 일부 도메인으로 제한되어 있지만 DNS 서버가 없습니다. 서버를 추가하거나 암호화된 DNS를 선택하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O DNS está limitado a alguns domínios, mas não há servidor DNS. Adicione um ou escolha o DNS criptografado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS ограничен некоторыми доменами, но DNS-сервер не указан. Добавьте сервер или выберите DNS с шифрованием."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS仅限于部分域，但没有DNS服务器。请添加一个或选择加密DNS。"
+          }
+        }
+      }
+    },
+    "DNS Provider": {
+      "comment": "Tunnel editor. Label of the menu of encrypted DNS services, such as Cloudflare or Quad9.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-Anbieter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proveedor de DNS"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proveedor de DNS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fournisseur DNS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNSプロバイダ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS 제공업체"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provedor de DNS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставщик DNS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS提供商"
+          }
+        }
+      }
+    },
+    "DNS Servers": {
+      "comment": "Tunnel editor. Label of the field for plain DNS servers and search domains.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-Server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidores DNS"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidores DNS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveurs DNS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNSサーバ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS 서버"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidores DNS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-серверы"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS服务器"
           }
         }
       }
@@ -7750,6 +8163,183 @@
         }
       }
     },
+    "Encrypted": {
+      "comment": "Tunnel editor. Choice for DNS: send lookups to an encrypted DNS server.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifrado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encriptado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiffré"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criptografado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С шифрованием"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密"
+          }
+        }
+      }
+    },
+    "Encrypted DNS is used instead of this configuration’s DNS servers. Names only those servers know will not be found.": {
+      "comment": "Problem found in a tunnel’s configuration; shown in the editor footer, the tunnel’s notice and after an import. A note, not a fault.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsseltes DNS wird anstelle der DNS-Server dieser Konfiguration verwendet. Namen, die nur diese Server kennen, werden nicht gefunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa DNS cifrado en lugar de los servidores DNS de esta configuración. No se encontrarán los nombres que solo conocen esos servidores."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa DNS encriptado en lugar de los servidores DNS de esta configuración. No se encontrarán los nombres que solo conocen esos servidores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le DNS chiffré est utilisé à la place des serveurs DNS de cette configuration. Les noms connus de ces seuls serveurs seront introuvables."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この構成のDNSサーバの代わりに暗号化DNSが使われます。それらのサーバだけが知っている名前は見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 구성의 DNS 서버 대신 암호화된 DNS가 사용됩니다. 해당 서버만 아는 이름은 찾을 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O DNS criptografado é usado no lugar dos servidores DNS desta configuração. Nomes que só esses servidores conhecem não serão encontrados."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вместо DNS-серверов этой конфигурации используется DNS с шифрованием. Имена, известные только этим серверам, не будут найдены."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将使用加密DNS代替此配置的DNS服务器。只有这些服务器知道的名称将无法找到。"
+          }
+        }
+      }
+    },
+    "Encrypted DNS Server": {
+      "comment": "Tunnel editor. Label of the field for the address of an encrypted DNS server that is not in the menu.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselter DNS-Server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor DNS cifrado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor DNS encriptado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur DNS chiffré"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化DNSサーバ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 서버"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor DNS Criptografado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-сервер с шифрованием"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密DNS服务器"
+          }
+        }
+      }
+    },
     "Endpoint": {
       "comment": "Tunnel editor. Label of a peer’s server address and port. A WireGuard term.",
       "localizations": {
@@ -8041,6 +8631,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "表单"
+          }
+        }
+      }
+    },
+    "From configuration (plain)": {
+      "comment": "Tunnel editor. Choice for DNS: use the DNS servers of the configuration, without encryption.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus der Konfiguration (unverschlüsselt)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la configuración (sin cifrar)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la configuración (sin encriptar)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la configuration (non chiffré)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "構成に従う（暗号化なし）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성에 따름(암호화 안 함)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da configuração (sem criptografia)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из конфигурации (без шифрования)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自配置（未加密）"
           }
         }
       }
@@ -11381,6 +12030,65 @@
         }
       }
     },
+    "Only the server’s IP addresses can follow the encrypted DNS server.": {
+      "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem verschlüsselten DNS-Server dürfen nur dessen IP-Adressen stehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después del servidor DNS cifrado solo pueden ir sus direcciones IP."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después del servidor DNS encriptado solo pueden ir sus direcciones IP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les adresses IP du serveur peuvent suivre le serveur DNS chiffré."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化DNSサーバの後に指定できるのは、そのサーバのIPアドレスだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 서버 뒤에는 해당 서버의 IP 주소만 올 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente os endereços IP do servidor podem vir depois do servidor DNS criptografado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После DNS-сервера с шифрованием можно указать только его IP-адреса."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密DNS服务器之后只能填写该服务器的IP地址。"
+          }
+        }
+      }
+    },
     "Only those listed": {
       "comment": "Tunnel editor. Choice for Wi-Fi networks: connect automatically on the listed networks only.",
       "localizations": {
@@ -13866,7 +14574,7 @@
       }
     },
     "Server address or search domain": {
-      "comment": "Tunnel editor. Placeholder text of the DNS field.",
+      "comment": "Tunnel editor. Placeholder text of the DNS Servers field.",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14805,6 +15513,183 @@
           "stringUnit": {
             "state": "translated",
             "value": "隧道连接期间，所有查询都将使用这些DNS服务器。添加搜索域可让它们仅用于这些域。"
+          }
+        }
+      }
+    },
+    "The encrypted DNS address has no path. Add the one the provider gives, such as /dns-query.": {
+      "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails. Do not translate /dns-query.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der verschlüsselten DNS-Adresse fehlt der Pfad. Füge den vom Anbieter angegebenen hinzu, zum Beispiel /dns-query."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección de DNS cifrado no tiene ruta. Añade la que indica el proveedor, como /dns-query."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección de DNS encriptado no tiene ruta. Agrega la que indica el proveedor, como /dns-query."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adresse DNS chiffrée n’a pas de chemin. Ajoutez celui indiqué par le fournisseur, par exemple /dns-query."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化DNSのアドレスにパスがありません。/dns-queryなど、プロバイダが指定するパスを追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 주소에 경로가 없습니다. /dns-query와 같이 제공업체가 안내하는 경로를 추가하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O endereço de DNS criptografado não tem caminho. Adicione o indicado pelo provedor, como /dns-query."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В адресе DNS с шифрованием нет пути. Добавьте путь, указанный поставщиком, например /dns-query."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密DNS地址没有路径。请添加提供商给出的路径，例如/dns-query。"
+          }
+        }
+      }
+    },
+    "The encrypted DNS server has no IP address listed, so its name may be looked up without encryption. Add its IP addresses after it.": {
+      "comment": "Problem found in a tunnel’s configuration; shown in the editor footer, the tunnel’s notice and after an import.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den verschlüsselten DNS-Server ist keine IP-Adresse angegeben. Sein Name wird daher möglicherweise unverschlüsselt abgefragt. Füge seine IP-Adressen dahinter hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor DNS cifrado no tiene ninguna dirección IP indicada, por lo que su nombre podría consultarse sin cifrar. Añade sus direcciones IP a continuación."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor DNS encriptado no tiene ninguna dirección IP indicada, por lo que su nombre podría consultarse sin encriptar. Agrega sus direcciones IP a continuación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune adresse IP n’est indiquée pour le serveur DNS chiffré ; son nom peut donc être recherché sans chiffrement. Ajoutez ses adresses IP à la suite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化DNSサーバのIPアドレスが指定されていないため、サーバ名が暗号化されずに検索されることがあります。サーバの後にIPアドレスを追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 서버의 IP 주소가 없으므로 서버 이름이 암호화되지 않은 상태로 조회될 수 있습니다. 서버 뒤에 IP 주소를 추가하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor DNS criptografado não tem endereço IP indicado, então o nome dele pode ser consultado sem criptografia. Adicione os endereços IP depois dele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для DNS-сервера с шифрованием не указан IP-адрес, поэтому его имя может запрашиваться без шифрования. Добавьте IP-адреса после сервера."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密DNS服务器未列出IP地址，因此可能会以未加密方式查询其名称。请在其后添加IP地址。"
+          }
+        }
+      }
+    },
+    "The encrypted DNS server is not fully covered by Allowed IPs, so lookups may reach it outside the tunnel. They are still encrypted.": {
+      "comment": "Problem found in a tunnel’s configuration; shown in the editor footer, the tunnel’s notice and after an import. A note, not a fault.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der verschlüsselte DNS-Server ist nicht vollständig durch die erlaubten IPs abgedeckt. Abfragen können ihn daher außerhalb des Tunnels erreichen. Sie sind trotzdem verschlüsselt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las IP permitidas no cubren por completo el servidor DNS cifrado, por lo que las consultas podrían llegar a él fuera del túnel. Siguen estando cifradas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las IP permitidas no cubren por completo el servidor DNS encriptado, por lo que las consultas podrían llegar a él fuera del túnel. Siguen estando encriptadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur DNS chiffré n’est pas entièrement couvert par les adresses IP autorisées ; les requêtes peuvent donc l’atteindre hors du tunnel. Elles restent chiffrées."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化DNSサーバの一部がAllowed IPsに含まれていないため、ルックアップがトンネルの外を通ることがあります。その場合も暗号化されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 서버가 허용된 IP에 모두 포함되어 있지 않으므로 조회가 터널 외부로 전송될 수 있습니다. 이 경우에도 암호화됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor DNS criptografado não está totalmente coberto pelos IPs permitidos, então as consultas podem chegar a ele fora do túnel. Elas continuam criptografadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-сервер с шифрованием не полностью входит в разрешенные IP-адреса, поэтому запросы к нему могут идти вне туннеля. Они все равно шифруются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许的IP未完全涵盖加密DNS服务器，因此查询可能会在隧道外到达该服务器。查询仍会加密。"
           }
         }
       }
@@ -16017,6 +16902,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有对等节点，因此没有可连接的对象。请添加一个对等节点。"
+          }
+        }
+      }
+    },
+    "This is not an encrypted DNS server. Use an https:// address, or tls:// and a host name.": {
+      "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails. Do not translate https:// or tls://.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies ist kein verschlüsselter DNS-Server. Verwende eine https://-Adresse oder tls:// und einen Hostnamen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no es un servidor DNS cifrado. Usa una dirección https://, o tls:// y un nombre de host."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no es un servidor DNS encriptado. Usa una dirección https://, o tls:// y un nombre de host."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un serveur DNS chiffré. Utilisez une adresse https://, ou tls:// et un nom d’hôte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは暗号化DNSサーバではありません。https://のアドレス、またはtls://とホスト名を使用してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화된 DNS 서버가 아닙니다. https:// 주소 또는 tls://와 호스트 이름을 사용하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este não é um servidor DNS criptografado. Use um endereço https://, ou tls:// e um nome de host."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не DNS-сервер с шифрованием. Укажите адрес https:// или tls:// и имя хоста."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是加密DNS服务器。请使用https://地址，或tls://加主机名。"
           }
         }
       }
@@ -17620,6 +18564,65 @@
         }
       }
     },
+    "Use DNS Only For": {
+      "comment": "Tunnel editor. Label of the list of domains the tunnel’s DNS is used for; empty means all domains.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS nur verwenden für"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar DNS solo para"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar DNS solo para"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le DNS uniquement pour"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNSを使用するドメイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 도메인에만 DNS 사용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar DNS Somente Para"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать DNS только для"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS仅用于"
+          }
+        }
+      }
+    },
     "Use the left and right arrow keys to pause and inspect samples.": {
       "comment": "VoiceOver hint on the dashboard graph for inspecting individual rate samples with the keyboard.",
       "localizations": {
@@ -18328,6 +19331,65 @@
         }
       }
     },
+    "“%@” is not a domain. Use a form like corp.example.com; its subdomains are included.": {
+      "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails. The placeholder is the value as written.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist keine Domain. Verwende eine Form wie corp.example.com; Subdomains sind eingeschlossen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” no es un dominio. Usa un formato como corp.example.com; se incluyen sus subdominios."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” no es un dominio. Usa un formato como corp.example.com; se incluyen sus subdominios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’est pas un domaine. Utilisez une forme comme corp.example.com ; ses sous-domaines sont inclus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”はドメインではありません。corp.example.comのような形式を使用してください。サブドメインも含まれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’은(는) 도메인이 아닙니다. corp.example.com과 같은 형식을 사용하십시오. 하위 도메인도 포함됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” não é um domínio. Use um formato como corp.example.com; os subdomínios são incluídos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не является доменом. Используйте формат corp.example.com; поддомены включаются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”不是域。请使用corp.example.com这样的格式；其子域也包括在内。"
+          }
+        }
+      }
+    },
     "“%@” is not a section WireGuard knows. Use [Interface] or [Peer].": {
       "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails. The placeholder is the section name as written. Do not translate [Interface] or [Peer].",
       "localizations": {
@@ -18684,6 +19746,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@”不是有效的网络。请使用类似10.0.0.0/16的格式。"
+          }
+        }
+      }
+    },
+    "“%@” is not an %@ setting this version knows. Check its spelling or update the app.": {
+      "comment": "Reason a configuration file could not be read; shown in the editor footer and when an import fails. A setting name as written after #Oxtun: in the file, then the app’s name.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ ist keine %2$@-Einstellung, die diese Version kennt. Prüfe die Schreibweise oder aktualisiere die App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” is not an %2$@ setting this version knows. Check its spelling or update the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” no es un ajuste de %2$@ que esta versión conozca. Revisa la ortografía o actualiza la app."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” no es una configuración de %2$@ que esta versión conozca. Revisa la ortografía o actualiza la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %1$@ » n’est pas un réglage %2$@ connu de cette version. Vérifiez l’orthographe ou mettez l’app à jour."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@”は、このバージョンが対応している%2$@の設定ではありません。綴りを確認するか、アプリをアップデートしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%1$@’은(는) 이 버전에서 지원하는 %2$@ 설정이 아닙니다. 철자를 확인하거나 앱을 업데이트하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” não é um ajuste do %2$@ que esta versão conheça. Verifique a ortografia ou atualize o app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» — неизвестный этой версии параметр %2$@. Проверьте написание или обновите приложение."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@”不是此版本所知的%2$@设置。请检查拼写或更新App。"
           }
         }
       }

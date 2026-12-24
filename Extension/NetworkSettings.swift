@@ -44,16 +44,37 @@ enum NetworkSettings {
 
         // No DNS in the config: leave the system resolver configuration alone.
         // (Scoped servers, fe80::53%en0, never get here: the parser refuses them.)
-        if !plan.dnsServers.isEmpty {
-            let dns = NEDNSSettings(servers: plan.dnsServers)
+        if let dns = dnsSettings(plan) {
             if !plan.dnsSearchDomains.isEmpty {
                 dns.searchDomains = plan.dnsSearchDomains
             }
             dns.matchDomains = plan.dnsMatchDomains
+            dns.matchDomainsNoSearch = plan.dnsMatchDomainsNoSearch
             settings.dnsSettings = dns
         }
 
         settings.mtu = NSNumber(value: plan.mtu)
+        return settings
+    }
+
+    private static func dnsSettings(_ plan: NetworkPlan) -> NEDNSSettings? {
+        guard let encrypted = plan.encryptedDNS else {
+            return plan.dnsServers.isEmpty ? nil : NEDNSSettings(servers: plan.dnsServers)
+        }
+        let settings: NEDNSSettings
+        switch encrypted.server {
+        case .https(let url):
+            let https = NEDNSOverHTTPSSettings(servers: plan.dnsServers)
+            https.serverURL = url
+            settings = https
+        case .tls(let host):
+            let tls = NEDNSOverTLSSettings(servers: plan.dnsServers)
+            tls.serverName = host
+            settings = tls
+        }
+        // A lookup the encrypted server cannot answer fails; the system must not repeat it in
+        // plain text with the network's own servers. This is the default, stated because it matters.
+        settings.allowFailover = false
         return settings
     }
 }

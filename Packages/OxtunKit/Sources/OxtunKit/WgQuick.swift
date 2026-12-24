@@ -30,6 +30,11 @@ public struct WgQuickError: Error, LocalizedError, Equatable, Sendable {
         case invalidNumber(key: String, value: String, minimum: Int, maximum: Int)
         case invalidEndpoint(value: String)
         case invalidDNS(value: String)
+        /// The server is not quoted: it can identify a customer.
+        case invalidEncryptedDNS(EncryptedDNS.Problem)
+        case invalidMatchDomain(value: String)
+        /// An "#Oxtun:" line that is not a directive this version knows.
+        case unknownDirective(name: String)
         /// A control, invisible or bidi character outside a comment.
         case forbiddenCharacter(codePoint: UInt32)
         case other
@@ -79,12 +84,15 @@ extension TunnelConfig {
     }
 
     /// wg-quick text that parses back to an equal config (the name is not part of the text).
-    public var wgQuickText: String { text(key: \.base64) }
+    public var wgQuickText: String { text(key: \.base64, encryptedDNS: \.text) }
 
-    /// `wgQuickText` with every key (private, public and preshared) replaced by "(redacted)".
-    public var redactedWgQuickText: String { text { _ in Redactor.placeholder } }
+    /// `wgQuickText` with every key (private, public and preshared) and the name of a custom
+    /// encrypted DNS server replaced by "(redacted)".
+    public var redactedWgQuickText: String {
+        text(key: { _ in Redactor.placeholder }, encryptedDNS: \.redactedText)
+    }
 
-    private func text(key: (WGKey) -> String) -> String {
+    private func text(key: (WGKey) -> String, encryptedDNS: (EncryptedDNS) -> String) -> String {
         var lines = ["[Interface]", "PrivateKey = \(key(interface.privateKey))"]
         if !interface.addresses.isEmpty {
             lines.append("Address = " + interface.addresses.map(\.description).joined(separator: ", "))
@@ -93,6 +101,12 @@ extension TunnelConfig {
         if let mtu = interface.mtu { lines.append("MTU = \(mtu)") }
         let dns = interface.dnsServers + interface.dnsSearchDomains
         if !dns.isEmpty { lines.append("DNS = " + dns.joined(separator: ", ")) }
+        if let encrypted = interface.encryptedDNS {
+            lines.append(WgQuickSyntax.directive("EncryptedDNS", encryptedDNS(encrypted)))
+        }
+        if !interface.dnsMatchDomains.isEmpty {
+            lines.append(WgQuickSyntax.directive("DNSMatchDomains", interface.dnsMatchDomains.joined(separator: ", ")))
+        }
 
         for peer in peers {
             lines.append("")
@@ -121,6 +135,9 @@ public enum WgQuickSyntax {
             /// "name = value", both trimmed and as written, without the comment. Split at the
             /// first "=", so the value keeps a base64 key's padding. The name may be empty.
             case setting(name: String, value: String)
+            /// "#Oxtun: name = value": a setting wg-quick has no key for, in a comment so that
+            /// wg-quick skips it. Both parts as in `setting`; the name is empty when there is no "=".
+            case directive(name: String, value: String)
             /// Anything else; the parser rejects it.
             case malformed
         }
@@ -132,9 +149,11 @@ public enum WgQuickSyntax {
         /// The section or setting name folded the way the parser matches names: A-Z
         /// lowercased and nothing else, so a look-alike such as U+212A (Kelvin) never
         /// spells "privatekey". Compare it with "interface", "peer", "allowedips", ...
+        /// A directive's name follows a "#", which no setting's can: "#encrypteddns".
         public var key: String? {
             switch kind {
             case .section(let name), .setting(let name, _): ASCII.lowercased(name)
+            case .directive(let name, _): "#" + ASCII.lowercased(name)
             case .blank, .malformed: nil
             }
         }
@@ -142,7 +161,7 @@ public enum WgQuickSyntax {
 
     /// The lines of `text`, split on LF, CRLF and CR only (Unicode's other line breaks,
     /// VT, FF, NEL, U+2028 and U+2029, do not end a comment). A leading BOM is dropped.
-    /// "#" starts a comment anywhere on a line.
+    /// "#" starts a comment anywhere on a line, except in a directive's "#Oxtun:" marker.
     public static func lines(of text: String) -> [Line] {
         scalarLines(of: text).map { scalars in
             Line(text: string(scalars[...]), kind: classify(scalars[...]).kind)
@@ -154,6 +173,9 @@ public enum WgQuickSyntax {
     public static func listItems(_ value: String) -> [String] {
         value.split(whereSeparator: { $0 == "," || $0 == " " || $0 == "\t" }).map(String.init)
     }
+
+    /// The line for a directive, as `lines(of:)` reads it.
+    public static func directive(_ name: String, _ value: String) -> String { "#Oxtun: \(name) = \(value)" }
 
     typealias Scalars = ArraySlice<Unicode.Scalar>
 
@@ -180,6 +202,11 @@ public enum WgQuickSyntax {
 
     /// `content` is the line without its comment and surrounding spaces and tabs.
     static func classify(_ raw: Scalars) -> (content: Scalars, kind: Line.Kind) {
+        if let directive = directiveContent(raw) {
+            let line = trimmed(directive.prefix { $0 != "#" })
+            guard let equals = line.firstIndex(of: "=") else { return (line, .directive(name: "", value: "")) }
+            return (line, .directive(name: string(trimmed(line[..<equals])), value: string(trimmed(line[line.index(after: equals)...]))))
+        }
         var line = raw
         if let comment = line.firstIndex(of: "#") { line = line[..<comment] }
         line = trimmed(line)
@@ -190,6 +217,17 @@ public enum WgQuickSyntax {
         }
         guard let equals = line.firstIndex(of: "=") else { return (line, .malformed) }
         return (line, .setting(name: string(trimmed(line[..<equals])), value: string(trimmed(line[line.index(after: equals)...]))))
+    }
+
+    /// What follows "#Oxtun:" at the start of a line; case and spaces around the "#" do not matter.
+    /// Read this loosely on purpose: a line that only looks like a directive must not pass for a comment.
+    private static func directiveContent(_ raw: Scalars) -> Scalars? {
+        let line = trimmed(raw)
+        guard line.first == "#" else { return nil }
+        let rest = trimmed(line.dropFirst())
+        let marker = "oxtun:"
+        guard ASCII.lowercased(string(rest.prefix(marker.count))) == marker else { return nil }
+        return rest.dropFirst(marker.count)
     }
 
     private static func trimmed(_ scalars: Scalars) -> Scalars {
@@ -216,6 +254,8 @@ struct WgQuickParser {
         "publickey": "PublicKey", "presharedkey": "PresharedKey", "endpoint": "Endpoint",
         "allowedips": "AllowedIPs", "persistentkeepalive": "PersistentKeepalive",
     ]
+    /// Settings wg-quick has no key for, all in [Interface]. See docs/ARCHITECTURE.md, "Directives".
+    private static let directives = ["encrypteddns": "EncryptedDNS", "dnsmatchdomains": "DNSMatchDomains"]
     private static let hookOrder = ["PreUp", "PostUp", "PreDown", "PostDown"]
 
     private struct InterfaceDraft {
@@ -227,6 +267,8 @@ struct WgQuickParser {
         var mtu: UInt16?
         var dnsServers: [String] = []
         var dnsSearchDomains: [String] = []
+        var encryptedDNS: EncryptedDNS?
+        var dnsMatchDomains: [String] = []
     }
 
     private struct PeerDraft {
@@ -295,6 +337,9 @@ struct WgQuickParser {
                 throw WgQuickError(line: number, message: "Unknown section [\(shown)]; expected [Interface] or [Peer].",
                                    code: .unknownSection(name: shown))
             }
+            return
+        case .directive(let name, let value):
+            try applyDirective(name: name, value: value, line: number)
             return
         case .setting(let name, let text):
             keyName = name
@@ -384,6 +429,57 @@ struct WgQuickParser {
             fwMarkLine = line
         default:
             break
+        }
+    }
+
+    /// Every problem is an error: a directive skipped here would, for encrypted DNS, mean
+    /// lookups in plain text that the user believes are encrypted.
+    private mutating func applyDirective(name: String, value: String, line: Int) throws(WgQuickError) {
+        let key = ASCII.lowercased(name)
+        guard let shown = WgQuickParser.directives[key] else {
+            let quoted = Quoting.keyName(name, valueIsEmpty: value.isEmpty)
+            throw WgQuickError(line: line, message: "'\(quoted)' after #Oxtun: is not a setting this version of \(OxtunProduct.name) knows; expected '#Oxtun: Name = value'.",
+                               code: .unknownDirective(name: quoted))
+        }
+        guard section == .interface, var draft = interface.take() else {
+            throw WgQuickError(line: line, message: "'\(shown)' belongs in the [Interface] section.",
+                               code: .keyInWrongSection(key: shown, expected: .interface))
+        }
+        defer { interface = draft }
+        let items = WgQuickSyntax.listItems(value)
+        guard !items.isEmpty else {
+            throw WgQuickError(line: line, message: "\(shown) has no value.", code: .missingValue(key: shown))
+        }
+
+        switch key {
+        case "encrypteddns":
+            noteIfRepeated("#" + key, shown, in: &draft.seen, line: line)
+            do {
+                draft.encryptedDNS = try EncryptedDNS(value)
+            } catch {
+                throw WgQuickError(line: line, message: WgQuickParser.message(error), code: .invalidEncryptedDNS(error))
+            }
+        case "dnsmatchdomains":
+            for item in items {
+                let domain = item.hasSuffix(".") ? String(item.dropLast()) : item
+                guard Hostname.isValid(domain), !Hostname.isDigitsAndDots(domain) else {
+                    let quoted = Quoting.value(item)
+                    throw WgQuickError(line: line, message: "DNSMatchDomains entry '\(quoted)' is not a domain; expected a form like corp.example.com, which includes its subdomains.",
+                                       code: .invalidMatchDomain(value: quoted))
+                }
+                draft.dnsMatchDomains.append(domain)
+            }
+        default:
+            break
+        }
+    }
+
+    private static func message(_ problem: EncryptedDNS.Problem) -> String {
+        switch problem {
+        case .missing: "EncryptedDNS has no value."
+        case .notAServer: "EncryptedDNS is not an encrypted DNS server; expected https://host/path, or tls:// and a host name."
+        case .missingPath: "EncryptedDNS names no path; add the one the provider gives, for example https://dns.example.com/dns-query."
+        case .notAnAddress: "Only the server's IP addresses can follow the server in EncryptedDNS."
         }
     }
 
@@ -499,7 +595,8 @@ struct WgQuickParser {
             name: name,
             interface: InterfaceConfig(privateKey: privateKey, addresses: interface.addresses,
                                        listenPort: interface.listenPort, mtu: interface.mtu,
-                                       dnsServers: interface.dnsServers, dnsSearchDomains: interface.dnsSearchDomains),
+                                       dnsServers: interface.dnsServers, dnsSearchDomains: interface.dnsSearchDomains,
+                                       encryptedDNS: interface.encryptedDNS, dnsMatchDomains: interface.dnsMatchDomains),
             peers: peerConfigs)
         return WgQuickImport(config: config, notes: leading + notes)
     }

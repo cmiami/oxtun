@@ -20,7 +20,7 @@ enum Diagnostics {
         var mask = AddressMask()
         if let config = tunnel.config {
             mask.hosts = config.peers.compactMap(\.endpoint).filter { !$0.isIPLiteral }.map(\.host)
-            mask.domains = config.interface.dnsSearchDomains
+            mask.domains = config.interface.dnsSearchDomains + config.interface.dnsMatchDomains
         }
         return mask.apply(to: report)
     }

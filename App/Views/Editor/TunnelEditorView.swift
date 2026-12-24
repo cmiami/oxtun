@@ -114,9 +114,7 @@ struct TunnelEditorView: View {
                 LabeledContent("Addresses") {
                     TokenField(title: "Addresses", tokens: $editor.addresses, error: errors[.interface("address")], prompt: Text(verbatim: "10.0.0.2/32")) { IPCIDR($0) != nil }
                 }
-                LabeledContent("DNS") {
-                    TokenField(title: "DNS", tokens: $editor.dns, error: errors[.interface("dns")], prompt: Text("Server address or search domain"))
-                }
+                dnsRows(errors)
                 TextField("MTU", text: $editor.mtu, prompt: Text("Automatic"))
                     .fieldError(errors[.interface("mtu")])
                 TextField("Listen Port", text: $editor.listenPort, prompt: Text("Automatic"))
@@ -211,6 +209,44 @@ struct TunnelEditorView: View {
     /// Explains the setting above it. Visible text, so VoiceOver reads it as its own stop.
     private func caption(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.callout).foregroundStyle(Ink.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func dnsRows(_ errors: [EditorModel.Field: String]) -> some View {
+        @Bindable var editor = editor
+        Picker("DNS", selection: $editor.encryptsDNS) {
+            Text("From configuration (plain)").tag(false)
+            Text("Encrypted").tag(true)
+        }
+        .pickerStyle(.menu)
+        if editor.encryptsDNS {
+            Picker("DNS Provider", selection: $editor.dnsPreset) {
+                ForEach(EncryptedDNS.presets) { Text(verbatim: $0.name).tag(Optional($0)) }
+                Divider()
+                Text("Custom…").tag(EncryptedDNS.Preset?.none)
+            }
+            .pickerStyle(.menu)
+            if editor.dnsPreset == nil {
+                LabeledContent("Encrypted DNS Server") {
+                    TextField("Encrypted DNS Server", text: $editor.customDNS, prompt: Text(verbatim: "https://dns.example.com/dns-query"))
+                        .labelsHidden()
+                        .autocorrectionDisabled()
+                        .help("An https:// address or tls:// and a host name. The server\u{2019}s IP addresses can follow, separated by commas.")
+                        .accessibilityHint("An https:// address or tls:// and a host name. The server\u{2019}s IP addresses can follow, separated by commas.")
+                        .fieldError(errors[.interface("#encrypteddns")])
+                }
+            }
+        } else {
+            LabeledContent("DNS Servers") {
+                TokenField(title: "DNS Servers", tokens: $editor.dns, error: errors[.interface("dns")], prompt: Text("Server address or search domain"))
+            }
+        }
+        if editor.encryptsDNS || !editor.dns.isEmpty || !editor.dnsMatchDomains.isEmpty {
+            LabeledContent("Use DNS Only For") {
+                TokenField(title: "Use DNS Only For", tokens: $editor.dnsMatchDomains,
+                           error: errors[.interface("#dnsmatchdomains")], prompt: Text("All domains"))
+            }
+        }
     }
 
     // MARK: Text

@@ -37,7 +37,8 @@ identifier, label, title, value and frame.
   the arrow keys change modes and Tab reaches Name. The dashboard panes leave
   the accessibility tree while the sheet is open. Form continues through
   Group, Interface (private key and actions, public key and copy, addresses,
-  DNS, MTU, port), each peer heading and remove action, peer keys, endpoint,
+  DNS choice, then DNS servers or the DNS provider and, for a custom one, its
+  address, the domains DNS is used for, MTU, port), each peer heading and remove action, peer keys, endpoint,
   routing, allowed IPs and keepalive, then Add Peer, On Demand with its
   conditional options, and Kill Switch: the block toggle, a note if an
   administrator requires it, Allow local network while it is on, a DNS note if
