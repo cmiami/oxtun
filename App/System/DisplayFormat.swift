@@ -1,4 +1,5 @@
 import Foundation
+import OxtunKit
 
 /// Numbers as the user's language and region write them.
 enum DisplayFormat {
@@ -45,6 +46,9 @@ enum DisplayFormat {
         let text = rate(amount: UInt64(amount(bytesPerSecond)))
         return (text, number.isEmpty ? nil : text.range(of: number))
     }
+
+    /// "xTIBA5rb…": enough of a public key to tell peers apart.
+    static func shortKey(_ key: WGKey) -> String { key.base64.prefix(8) + "\u{2026}" }
 
     /// "8 seconds ago".
     static func age(seconds: UInt64) -> String {

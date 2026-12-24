@@ -4,7 +4,7 @@ A native macOS client for WireGuard tunnels.
 
 ![The Oxtun dashboard](docs/screenshots/dashboard-dark.png)
 
-- **Menu bar app and dashboard.** Connect and disconnect from the menu bar. The dashboard shows each tunnel's state, last handshake, data received and sent, and a live throughput graph.
+- **Menu bar app and dashboard.** Connect and disconnect from the menu bar. The dashboard shows each tunnel's state, last handshake, data received and sent, a live throughput graph, and each peer's endpoint, last handshake, traffic and state.
 - **Health from handshakes.** A tunnel is shown as connected while its peers answer, and as stale when a peer that should be answering has not completed a handshake for 180 seconds.
 - **Recovery.** After sleep, a network change or a server address change, the tunnel opens a new socket, resolves the server's name again outside the tunnel, and handshakes again.
 - **Notifications.** When a tunnel fails, when its server stops answering and when it recovers. They carry the tunnel's name and nothing from its configuration, and can be turned off in Settings.

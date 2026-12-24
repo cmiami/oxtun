@@ -22,7 +22,9 @@ identifier, label, title, value and frame.
   connection switch, any extension notice and action, validation issue and Edit.
   For an active tunnel, Received, Sent, Last Handshake, Connected For, Download,
   Upload, peak download when present, Time window, pause or resume, then the
-  chart image with its Audio Graph. Each figure is one stop. The toolbar
+  chart image with its Audio Graph. Each figure is one stop. Then one stop per
+  peer: its position and state, with endpoint, last handshake, received, sent
+  and shortened public key as custom content. The toolbar
   contains Reconnect, Edit and More with Duplicate, Export, Diagnostics
   and Delete as policy allows.
 - **Empty dashboard** — Import, drop instruction, New Empty Tunnel, any
