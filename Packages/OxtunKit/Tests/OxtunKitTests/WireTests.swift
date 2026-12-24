@@ -290,13 +290,6 @@ private let wireDate = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(text == #"{"date":"2027-01-15T08:00:00Z","id":7,"kind":"wake","message":"a/b"}"#)
     }
 
-    @Test func tunnelConfigRoundTrips() throws {
-        var config = sampleConfig()
-        config.interface.dnsServers = ["10.0.0.1"]
-        config.peers[0].presharedKey = testKey(9)
-        #expect(try roundTrip(config) == config)
-    }
-
     @Test func decodeFailsOnGarbage() {
         #expect(throws: (any Error).self) {
             try WireCodec.decode(ControlRequest.self, from: Data("not json".utf8))

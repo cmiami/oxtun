@@ -3,7 +3,7 @@ import OxtunKit
 
 /// The CLI's view of the store. Tunnel references are a name or a UUID string.
 /// Replies written here are command-line output and stay in English, like the rest of the tool's.
-extension TunnelStore: ControlHandling {
+extension TunnelStore {
     func handle(_ request: ControlRequest) async -> ControlResponse {
         await refreshPolicy()
         await ensureLoaded()

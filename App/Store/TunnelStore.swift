@@ -353,10 +353,7 @@ final class TunnelStore {
     /// reports it down; one that on-demand has already brought back is left alone.
     func resume(_ ids: [UUID]) async {
         for id in ids {
-            for _ in 0..<50 {
-                if tunnel(id)?.state == .disconnected { break }
-                try? await Task.sleep(for: .milliseconds(100))
-            }
+            await waitUntilDown(id)
             guard tunnel(id)?.state == .disconnected else { continue }
             await connect(id, interactive: false)
         }
@@ -365,11 +362,16 @@ final class TunnelStore {
     /// Full stop and start, needed after a configuration change.
     private func restart(_ id: UUID, interactive: Bool) async {
         await disconnect(id)
+        await waitUntilDown(id)
+        await connect(id, interactive: interactive)
+    }
+
+    /// Returns once macOS reports the tunnel disconnected, or after 5 seconds.
+    private func waitUntilDown(_ id: UUID) async {
         for _ in 0..<50 {
             if tunnel(id)?.state == .disconnected { break }
             try? await Task.sleep(for: .milliseconds(100))
         }
-        await connect(id, interactive: interactive)
     }
 
     private static let log = Logger(subsystem: OxtunIdentifiers.appBundleID, category: "store")
@@ -387,7 +389,7 @@ final class TunnelStore {
             default: break
             }
         }
-        log.error("\(nsError.domain, privacy: .public) \(nsError.code): \(nsError.localizedDescription, privacy: .public)")
+        log.error("\(nsError.domain, privacy: .public) \(nsError.code): \(Redactor.redact(nsError.localizedDescription), privacy: .public)")
         return fallback
     }
 
@@ -437,8 +439,9 @@ final class TunnelStore {
 
     func surfaceAppeared() {
         visibleSurfaces += 1
-        // Refresh immediately so a freshly opened window is not a second stale.
-        if visibleSurfaces == 1, pollTask != nil { Task { await self.pollOnce() } }
+        // Start the loop over: it may be in its long sleep, and a freshly opened window needs a sample now
+        // and one a second from here.
+        if visibleSurfaces == 1, pollTask != nil { startPolling() }
     }
 
     func surfaceDisappeared() {
@@ -449,18 +452,23 @@ final class TunnelStore {
     private func updatePolling() {
         let needed = tunnels.contains(where: \.isUp)
         if needed, pollTask == nil {
-            pollTask = Task { [weak self] in
-                while !Task.isCancelled {
-                    guard let self else { return }
-                    await self.pollOnce()
-                    // With nothing on screen only the menu bar icon needs the result, so poll rarely and let the system batch it.
-                    let visible = self.visibleSurfaces > 0
-                    try? await Task.sleep(for: .seconds(visible ? 1 : 5), tolerance: .milliseconds(visible ? 100 : 1500))
-                }
-            }
+            startPolling()
         } else if !needed, let task = pollTask {
             task.cancel()
             pollTask = nil
+        }
+    }
+
+    private func startPolling() {
+        pollTask?.cancel()
+        pollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.pollOnce()
+                // With nothing on screen only the menu bar icon needs the result, so poll rarely and let the system batch it.
+                let visible = self.visibleSurfaces > 0
+                try? await Task.sleep(for: .seconds(visible ? 1 : 5), tolerance: .milliseconds(visible ? 100 : 1500))
+            }
         }
     }
 

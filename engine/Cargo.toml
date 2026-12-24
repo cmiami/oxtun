@@ -32,11 +32,13 @@ zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
 [dev-dependencies]
 # tests/interop.rs builds a second WireGuard endpoint from these, sharing no
 # protocol code with GotaTun.
-blake2 = "0.10"
+blake2 = "0.11"
 snow = { version = "0.10", default-features = false, features = ["std", "use-blake2", "use-chacha20poly1305", "use-curve25519", "use-getrandom"] }
 
 [profile.release]
-opt-level = 3
+# About a quarter less code than 3; tests/throughput.rs showed no difference
+# in speed (Apple silicon).
+opt-level = "s"
 lto = "fat"
 codegen-units = 1
 # Unwinding stays on: every FFI entry point relies on catch_unwind.

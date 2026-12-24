@@ -91,10 +91,26 @@ one `<UUID>.conf` per tunnel, in a 0700 directory with 0600 files written
 through a temporary file and a rename. For a system extension they belong to
 root.
 
-Copies of deleted tunnels are removed: every start and every `.store` message
-carries the list of tunnel IDs that still exist and the extension deletes the
-rest, and a stop with the reason "configuration removed" deletes that tunnel's
-copy.
+The copy of a deleted tunnel is erased by tunnel ID. The extension never looks
+for leftovers itself: no start or `.store` message lists the tunnels that still
+exist. A copy is erased in one of these ways:
+
+- Deleting a tunnel in the app sends the extension an erase request for its ID
+  before the VPN configuration is removed: a `.store` message without text when
+  some tunnel is connected, otherwise a `StoreOnly` start without text. Once
+  the copy is erased, the app deletes the Keychain item too.
+- If that request fails, the tunnel is deleted all the same, but its Keychain
+  item stays as the record of a copy left to erase. Whenever the app loads its
+  tunnels (at launch, after a change to the VPN configurations) while a tunnel
+  is connected, it sends a `.store` message without text for each Keychain item
+  that has no VPN configuration, then deletes the item. A tunnel connecting
+  does not by itself cause a load.
+- A stop with the reason "configuration removed" makes the extension erase that
+  tunnel's copy.
+
+A tunnel removed in System Settings while it is not running therefore leaves
+its copy and its Keychain item until such a load. A copy whose Keychain item is
+gone is not found again.
 
 The app turns on-demand on for a tunnel only after the extension holds the
 current text; a manual stop turns it off, and the next start from the app
@@ -106,8 +122,9 @@ configuration, and therefore sit in the readable preferences file, private key
 included. The extension reads them from there on every start and does not
 copy them. See [MDM.md](MDM.md).
 
-When the extension looks for a configuration it tries, in order: the start
-options, the provider configuration (`VendorConfig`), its stored copy. With
+When the extension looks for a configuration it tries, in order: the
+provider configuration (`VendorConfig`), the start options, its stored copy.
+Nothing the app passes replaces a configuration delivered by a profile. With
 none of them the start fails with a message telling the user to connect the
 tunnel from the app once.
 
@@ -367,7 +384,7 @@ offers "Install Update and Relaunch", which installs it at once.
 ## Logging and redaction
 
 The extension logs to `os.Logger` under the subsystem `cc.oxtun.Oxtun` and
-keeps a ring of the last 500 timeline events for the app. Messages pass
+keeps a ring of the last 200 timeline events for the app. Messages pass
 through `Redactor`, which replaces anything that looks like a key, before they
 are logged or stored. Engine log lines are limited to info level and above and
 to 40 lines per second. Events name peers by position and endpoint, not by

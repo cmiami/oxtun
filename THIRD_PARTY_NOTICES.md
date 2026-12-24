@@ -438,11 +438,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 | | |
 | --- | --- |
-| Component | Sparkle 2.10.1, <https://github.com/sparkle-project/Sparkle> |
+| Component | Sparkle 2.11.1, <https://github.com/sparkle-project/Sparkle> |
 | Licence | MIT, with the external licences listed in its `LICENSE` file |
 | Use | Unmodified binary framework, pinned to this version in `project.yml` |
 
-The complete `LICENSE` file of Sparkle 2.10.1:
+The complete `LICENSE` file of Sparkle 2.11.1:
 
 ```text
 Copyright (c) 2006-2013 Andy Matuschak.
@@ -583,14 +583,14 @@ POSSIBILITY OF SUCH DAMAGE.
 
 ## Rust standard library
 
-The engine links the standard library of Rust 1.100.1 (the toolchain pinned in
+The engine links the standard library of Rust 1.101.0 (the toolchain pinned in
 `engine/rust-toolchain.toml`).
 
 | | |
 | --- | --- |
 | Licence | Apache-2.0 OR MIT; the Unicode data in `library/core/src/unicode` is Unicode-3.0 |
 | Copyright | The Rust Project Developers (see https://thanks.rust-lang.org) |
-| Complete notices | `share/doc/rust/COPYRIGHT-library.html` in the Rust 1.100.1 toolchain, also at https://static.rust-lang.org/dist/ in that release's documentation archive |
+| Complete notices | `share/doc/rust/COPYRIGHT-library.html` in the Rust 1.101.0 toolchain, also at https://static.rust-lang.org/dist/ in that release's documentation archive |
 
 The Apache-2.0 and MIT texts are under "Shared licence texts" below. The
 Unicode-3.0 text follows.
@@ -650,12 +650,12 @@ licence files.
 | base64 | 0.22.1 | MIT OR Apache-2.0 | Copyright (c) 2015 Alice Maz |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | Copyright (c) 2014 The Rust Project Developers |
 | blake2 | 0.11.0 | MIT OR Apache-2.0 | Copyright (c) 2017-2026 The RustCrypto Project Developers<br>Copyright (c) 2017 Artyom Pavlov<br>Copyright (c) 2015-2016 The blake2-rfc Developers, Cesar Barros |
-| block-buffer | 0.12.2 | MIT OR Apache-2.0 | Copyright (c) 2018-2025 The RustCrypto Project Developers |
+| block-buffer | 0.12.3 | MIT OR Apache-2.0 | Copyright (c) 2018-2025 The RustCrypto Project Developers |
 | bytes | 1.12.2 | MIT | Copyright (c) 2018 Carl Lerche |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 | Copyright (c) 2014 Alex Crichton |
 | chacha20 | 0.10.2 | MIT OR Apache-2.0 | Copyright (c) 2019-2026 The RustCrypto Project Developers |
 | chacha20poly1305 | 0.11.0 | Apache-2.0 OR MIT | Copyright (c) 2019-2026 The RustCrypto Project Developers |
-| cipher | 0.5.2 | MIT OR Apache-2.0 | Copyright (c) 2016-2025 RustCrypto Developers |
+| cipher | 0.5.3 | MIT OR Apache-2.0 | Copyright (c) 2016-2025 RustCrypto Developers |
 | cmov | 0.5.4 | Apache-2.0 OR MIT | Copyright (c) 2022-2026 The RustCrypto Project Developers |
 | constant_time_eq | 0.4.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 | None stated in the crate's licence files |
 | cpufeatures (x86_64 only) | 0.3.2 | MIT OR Apache-2.0 | Copyright (c) 2020-2026 The RustCrypto Project Developers |
@@ -685,7 +685,7 @@ licence files.
 | ip_network_table-deps-treebitmap | 0.5.0 | MIT | Copyright (c) 2016 Hroi Sigurdsson |
 | ipnetwork | 0.21.1 | MIT OR Apache-2.0 | Copyright 2020 Developers of the ipnetwork project |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | None stated in the crate's licence files |
-| libc | 0.2.191 | MIT OR Apache-2.0 | Copyright (c) The Rust Project Developers |
+| libc | 0.2.192 | MIT OR Apache-2.0 | Copyright (c) The Rust Project Developers |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | Copyright (c) 2016 The Rust Project Developers |
 | memchr | 2.8.4 | Unlicense OR MIT | Copyright (c) 2015 Andrew Gallant |
 | memoffset | 0.9.1 | MIT | Copyright (c) 2017 Gilad Naaman |
@@ -707,11 +707,11 @@ licence files.
 | serde_core | 1.0.230 | MIT OR Apache-2.0 | None stated in the crate's licence files |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | None stated in the crate's licence files |
 | slab | 0.4.12 | MIT | Copyright (c) 2019 Carl Lerche |
-| smallvec | 1.16.6 | MIT OR Apache-2.0 | Copyright (c) 2018 The Servo Project Developers |
+| smallvec | 1.16.7 | MIT OR Apache-2.0 | Copyright (c) 2018 The Servo Project Developers |
 | socket2 | 0.6.7 | MIT OR Apache-2.0 | Copyright (c) 2014 Alex Crichton |
 | subtle | 2.6.1 | BSD-3-Clause | See the licence text below |
 | thiserror | 1.0.69 | MIT OR Apache-2.0 | None stated in the crate's licence files |
-| tokio | 1.54.2 | MIT | Copyright (c) Tokio Contributors |
+| tokio | 1.55.0 | MIT | Copyright (c) Tokio Contributors |
 | tokio-util | 0.7.20 | MIT | Copyright (c) Tokio Contributors |
 | tracing | 0.1.45 | MIT | Copyright (c) 2019 Tokio Contributors |
 | tracing-core | 0.1.37 | MIT | Copyright (c) 2019 Tokio Contributors |

@@ -27,7 +27,7 @@ packages:
   # Scripts/release.sh also pins the code it ships (SPARKLE_CDHASHES), so change both together.
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.10.1
+    exactVersion: 2.11.1
 
 # Product names and bundle identifiers come from Config/Base.xcconfig.
 targets:

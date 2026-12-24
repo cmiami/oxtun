@@ -27,7 +27,9 @@ From there the whole packet path is Rust: utun frames in and out (with their
 
 ## Build
 
-Requires Rust 1.95 or newer and the Xcode command line tools.
+Requires rustup and the Xcode command line tools. `rust-toolchain.toml` pins
+the exact Rust version, 1.101.0, for every build here; `rust-version` in
+`Cargo.toml` (1.95) is only the minimum the code and GotaTun need.
 
 ```sh
 cd engine

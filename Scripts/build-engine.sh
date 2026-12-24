@@ -34,6 +34,15 @@ SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 export SDKROOT
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-26.0}"
 
+# The targets of the toolchain cargo will use: rustup picks the one engine/rust-toolchain.toml
+# pins only inside engine/.
+if command -v rustup >/dev/null; then
+    installed_targets="$(cd "$ENGINE_DIR" && rustup target list --installed)" || {
+        echo "error: the Rust toolchain engine/rust-toolchain.toml pins is not available. Run: (cd engine && rustup toolchain install)" >&2
+        exit 1
+    }
+fi
+
 libs=()
 for arch in $ARCH_LIST; do
     case "$arch" in
@@ -41,8 +50,8 @@ for arch in $ARCH_LIST; do
         x86_64) triple=x86_64-apple-darwin ;;
         *) echo "error: unsupported architecture '$arch'" >&2; exit 1 ;;
     esac
-    if command -v rustup >/dev/null && ! rustup target list --installed | grep -qx "$triple"; then
-        echo "error: Rust target $triple is not installed. Run: rustup target add $triple" >&2
+    if command -v rustup >/dev/null && ! grep -qx "$triple" <<<"$installed_targets"; then
+        echo "error: Rust target $triple is not installed. Run: (cd engine && rustup target add $triple)" >&2
         exit 1
     fi
     (cd "$ENGINE_DIR" && cargo build --release --locked --target "$triple")

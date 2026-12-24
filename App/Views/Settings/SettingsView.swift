@@ -124,7 +124,7 @@ private struct AboutSettings: View {
                         .foregroundStyle(Ink.secondary)
                     Link("Source code", destination: URL(string: "https://github.com/sparkle-project/Sparkle")!)
                         .accessibilityLabel("Source code for Sparkle")
-                    Link("License", destination: URL(string: "https://github.com/sparkle-project/Sparkle/blob/2.10.1/LICENSE")!)
+                    Link("License", destination: URL(string: "https://github.com/sparkle-project/Sparkle/blob/2.11.1/LICENSE")!)
                         .accessibilityLabel("Sparkle license")
                 }
             }

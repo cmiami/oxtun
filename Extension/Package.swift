@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.4
 // Lets `swift test` run the tunnel logic against a fake engine, without Xcode
 // or a signed system extension. The extension itself is built from project.yml.
 //

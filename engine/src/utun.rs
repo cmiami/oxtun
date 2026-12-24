@@ -10,7 +10,6 @@ use std::io::{self, IoSlice, IoSliceMut};
 use std::iter;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crate::health::Health;
@@ -34,8 +33,6 @@ struct Shared {
     health: Arc<Health>,
     /// A broken descriptor fails once per packet; the log hears of it rarely.
     write_errors: Throttle,
-    read_errors: Throttle,
-    read_failing: AtomicBool,
 }
 
 /// Write half: IP packets going into the utun (decrypted traffic).
@@ -44,17 +41,9 @@ pub struct UtunTx(Arc<Shared>);
 /// Read half: IP packets coming out of the utun (traffic to encrypt).
 pub struct UtunRx(Arc<Shared>);
 
-/// Lets the engine change the MTU that GotaTun pads against.
-#[derive(Clone)]
-pub struct MtuHandle(Arc<Shared>);
-
-impl MtuHandle {
-    pub fn set(&self, mtu: u16) {
-        self.0.mtu.send_replace(mtu);
-    }
-}
-
 /// Duplicate `tun_fd` and register the copy with the current tokio runtime.
+///
+/// The returned sender changes the MTU that GotaTun pads against.
 ///
 /// The caller keeps ownership of `tun_fd`. The duplicate shares its file
 /// status flags, so the original becomes non-blocking too.
@@ -62,7 +51,7 @@ pub fn open(
     tun_fd: RawFd,
     mtu: u16,
     health: Arc<Health>,
-) -> io::Result<(UtunTx, UtunRx, MtuHandle)> {
+) -> io::Result<(UtunTx, UtunRx, watch::Sender<u16>)> {
     // SAFETY: fcntl on an arbitrary integer is sound; a bad fd yields EBADF.
     let duplicate = unsafe { libc::fcntl(tun_fd, libc::F_DUPFD_CLOEXEC, 0) };
     if duplicate < 0 {
@@ -90,19 +79,14 @@ pub fn open(
     let fd =
         unsafe { AsyncFd::register_with_interest(fd, Interest::READABLE | Interest::WRITABLE) }
             .map_err(io::Error::from)?;
+    let mtu = watch::Sender::new(mtu);
     let shared = Arc::new(Shared {
         fd,
-        mtu: watch::Sender::new(mtu),
+        mtu: mtu.clone(),
         health,
         write_errors: Throttle::new(),
-        read_errors: Throttle::new(),
-        read_failing: AtomicBool::new(false),
     });
-    Ok((
-        UtunTx(Arc::clone(&shared)),
-        UtunRx(Arc::clone(&shared)),
-        MtuHandle(shared),
-    ))
+    Ok((UtunTx(Arc::clone(&shared)), UtunRx(shared), mtu))
 }
 
 /// The interface name ("utun7") if `fd` is a utun control socket.
@@ -190,13 +174,7 @@ impl IpRecv for UtunRx {
                 .await;
 
             let len = match read {
-                Ok(len) if len > 0 => {
-                    if self.0.read_failing.swap(false, Ordering::Relaxed) {
-                        self.0.read_errors.reset();
-                        tracing::info!("utun is readable again");
-                    }
-                    len
-                }
+                Ok(len) if len > 0 => len,
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 // The interface is gone and will not come back on this
                 // descriptor. Say so once, publish it, and stop reading:
@@ -207,15 +185,10 @@ impl IpRecv for UtunRx {
                 }
                 // GotaTun retries a failed recv at once and knows no fatal
                 // tun error on macOS, so returning the error would spin.
-                // Wait here instead; a transient failure heals by itself.
+                // Wait here instead; a transient failure heals by itself,
+                // and the logger merges the repeated line.
                 Err(e) => {
-                    self.0.read_failing.store(true, Ordering::Relaxed);
-                    if let Some(unreported) = self.0.read_errors.pass() {
-                        tracing::error!(
-                            "utun read failed: {e}; no outbound traffic \
-                             ({unreported} earlier failures not logged)"
-                        );
-                    }
+                    tracing::error!("utun read failed: {e}; no outbound traffic");
                     drop(packet);
                     tokio::time::sleep(READ_RETRY_DELAY).await;
                     continue;
@@ -504,7 +477,7 @@ mod tests {
             let (_tx, rx, handle) = open(ours.as_raw_fd(), 1420, Arc::default()).unwrap();
             let mut watcher = rx.mtu();
             assert_eq!(watcher.get(), 1420);
-            handle.set(1300);
+            handle.send_replace(1300);
             assert_eq!(watcher.get(), 1300);
         });
     }

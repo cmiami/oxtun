@@ -3,6 +3,7 @@ import Foundation
 import NetworkExtension
 import OxtunKit
 import Testing
+import os
 @testable import OxtunTunnelCore
 
 /// Everything that drives the fake engine (one per process) lives in this
@@ -14,6 +15,15 @@ import Testing
 
     @Test func linksTheFakeEngine() {
         #expect(Engine.version.hasPrefix("fake-engine"))
+    }
+
+    @Test func keysReachTheEngineWithoutEscapes() throws {
+        let key = try #require(WGKey(rawValue: Data(repeating: 0xFF, count: 32)))
+        #expect(key.base64.contains("/"))
+        let text = try Engine.encode(EngineConfig(
+            privateKey: key, mtu: 1420, peers: [EngineConfig.Peer(publicKey: key, presharedKey: key)]))
+        #expect(text.contains(key.base64))
+        #expect(!text.contains("\\"))
     }
 
     // MARK: Health over a session's life
@@ -507,4 +517,31 @@ import Testing
         await session.stop(reason: "test")
     }
 
+    @Test func aReconnectDuringALookupStillGetsAFreshAnswer() async throws {
+        let name = "vpn.example.test:51820"
+        let kept = OSAllocatedUnfairLock(initialState: [[String: String]]())
+        let gate = OSAllocatedUnfairLock(initialState: false)
+        let session = TunnelSession(events: EventLog(), environment: SessionEnvironment(
+            now: { ContinuousClock().now },
+            sleep: { _ in try? await Task.sleep(for: .seconds(3600)) },
+            paths: { AsyncStream { $0.yield(TestNetwork.path(TestNetwork.loopback, signature: "baseline")) } },
+            resolve: { _, _, current, _ in
+                let call = kept.withLock { $0.append(current); return $0.count }
+                while call == 2 && !gate.withLock({ $0 }) { await Task.yield() }
+                return [name: "192.0.2.9:51820"]
+            }))
+        let provider = NEPacketTunnelProvider()
+        _ = try await session.prepare(wgQuick: Sample.config(endpoint: name, keepalive: true), name: "t", hooks: ProviderHooks(provider: provider))
+        try await session.start(tunFD: -1, interfaceName: "utun-test")
+        await session.pathUpdated(TestNetwork.path(TestNetwork.loopback, signature: "other"))
+        let change = Task { await session.handlePathChange() }
+        while kept.withLock({ $0.count }) < 2 { await Task.yield() }
+        _ = await session.reconnect()
+        await session.reconnecting?.value
+        gate.withLock { $0 = true }
+        await change.value
+        #expect(kept.withLock { $0.count } == 3)
+        #expect(kept.withLock { $0.last } == [:])
+        await session.stop(reason: "test")
+    }
 }

@@ -5,7 +5,7 @@ import OxtunKit
 
 /// Stands in for the app's tunnel store.
 @MainActor
-final class FakeStore: ControlHandling {
+final class FakeStore {
     var tunnels: [TunnelSummary] = []
     var requests: [ControlRequest] = []
     /// What a tunnel does after `up`.

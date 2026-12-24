@@ -15,6 +15,7 @@ private final class FakeBackend: TunnelBackend {
     var reconnectReplies: [ProviderResponse] = []
     var holdsLoad = false
     var holdsPreparation = false
+    private(set) var statusRequests = 0
     private(set) var suspensions = 0
     private(set) var started: [UUID] = []
     private(set) var removed: [UUID] = []
@@ -47,10 +48,12 @@ private final class FakeBackend: TunnelBackend {
     func startFailure(id: UUID) async -> String? { nil }
     func send(_ request: ProviderRequest, to id: UUID) async throws -> ProviderResponse {
         switch request {
-        case .status: statusReply
-        case .events: eventReplies.isEmpty ? .ok : eventReplies.removeFirst()
-        case .reconnect: reconnectReplies.isEmpty ? .ok : reconnectReplies.removeFirst()
-        case .store: .ok
+        case .status:
+            statusRequests += 1
+            return statusReply
+        case .events: return eventReplies.isEmpty ? .ok : eventReplies.removeFirst()
+        case .reconnect: return reconnectReplies.isEmpty ? .ok : reconnectReplies.removeFirst()
+        case .store: return .ok
         }
     }
 }
@@ -181,6 +184,36 @@ private func untilHolding(_ backend: FakeBackend) async {
         await store.refresh(own.id)
         await store.refresh(own.id)
         #expect(store.live(own.id).events == [second])
+    }
+
+    @Test func theFirstWindowStartsTheFastPollingAtOnce() async throws {
+        let backend = FakeBackend()
+        backend.records = [record("Own", state: .connected)]
+        backend.statusReply = .status(status())
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        while backend.statusRequests == 0 { await Task.yield() }
+        // Let the loop enter its long sleep, the one for when nothing is on screen.
+        try await Task.sleep(for: .milliseconds(100))
+        store.surfaceAppeared()
+        let deadline = ContinuousClock().now + .seconds(3)
+        while backend.statusRequests < 3, ContinuousClock().now < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        // The hidden poll, the one on appearing, and the next a second later.
+        #expect(backend.statusRequests >= 3)
+    }
+
+    @Test func resumeStartsATunnelOnceItIsDown() async {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        let resume = Task { await store.resume([own.id]) }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(backend.started.isEmpty)
+        backend.onStateChange?(own.id, .disconnected)
+        await resume.value
+        #expect(backend.started == [own.id])
     }
 }
 

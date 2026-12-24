@@ -261,12 +261,6 @@ impl Throttle {
             None
         }
     }
-
-    /// Forget the current window, so the next failure is logged at once.
-    pub fn reset(&self) {
-        self.next.store(0, Ordering::Relaxed);
-        self.suppressed.store(0, Ordering::Relaxed);
-    }
 }
 
 pub fn level_number(level: &Level) -> i32 {
@@ -451,8 +445,6 @@ mod tests {
         assert_eq!(throttle.pass(), None);
         throttle.next.store(0, Ordering::Relaxed);
         assert_eq!(throttle.pass(), Some(2));
-        throttle.reset();
-        assert_eq!(throttle.pass(), Some(0));
     }
 
     #[test]

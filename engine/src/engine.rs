@@ -15,13 +15,14 @@ use gotatun::noise::PresharedKey;
 use gotatun::x25519::PublicKey;
 use serde_json::json;
 use tokio::runtime::Runtime;
+use tokio::sync::watch;
 use tokio::task::{AbortHandle, JoinHandle};
 
 use crate::config::{self, EngineConfig, PeerConfig};
 use crate::health::Health;
 use crate::logger;
 use crate::udp::DualStackUdpFactory;
-use crate::utun::{self, MtuHandle, UtunRx, UtunTx};
+use crate::utun::{self, UtunRx, UtunTx};
 
 type WgDevice = Device<(DualStackUdpFactory, UtunTx, UtunRx)>;
 
@@ -69,7 +70,8 @@ struct Running {
 struct Shared {
     device: WgDevice,
     health: Arc<Health>,
-    mtu: MtuHandle,
+    /// The MTU that GotaTun pads against.
+    mtu: watch::Sender<u16>,
     /// Held for the whole of every operation, so they never interleave.
     control: tokio::sync::Mutex<Control>,
 }
@@ -78,11 +80,35 @@ struct Control {
     /// The configuration last applied. Reconfiguration diffs against this,
     /// not against live device state: a peer's live endpoint roams, and
     /// re-sending an unchanged configured endpoint must not undo that.
-    applied: EngineConfig,
+    applied: Applied,
     suspended: bool,
     /// Detached "handshake now" tasks.
     handshakes: Vec<JoinHandle<()>>,
     tracks: HashMap<PublicKey, PeerTrack>,
+}
+
+/// What reconfiguration and the supervisor need of an `EngineConfig`. The
+/// private key is not kept: its public half is enough to notice a change.
+/// Pre-shared keys stay with their peers, to be compared.
+struct Applied {
+    public_key: PublicKey,
+    listen_port: u16,
+    mtu: u16,
+    bind_interface: u32,
+    peers: Vec<PeerConfig>,
+}
+
+impl From<EngineConfig> for Applied {
+    /// Drops, and so wipes, the private key.
+    fn from(config: EngineConfig) -> Self {
+        Self {
+            public_key: config.public_key(),
+            listen_port: config.listen_port,
+            mtu: config.mtu,
+            bind_interface: config.bind_interface,
+            peers: config.peers,
+        }
+    }
 }
 
 /// What the engine remembers about a peer between looks at the device,
@@ -176,7 +202,7 @@ impl Engine {
             health,
             mtu,
             control: tokio::sync::Mutex::new(Control {
-                applied: config,
+                applied: config.into(),
                 suspended: false,
                 handshakes: Vec::new(),
                 tracks: HashMap::new(),
@@ -348,17 +374,25 @@ impl Engine {
         let task = running
             .runtime
             .spawn(operation(Arc::clone(&running.shared)));
+        running.wait(task)
+    }
+}
+
+impl Running {
+    /// The waiting half of [`Engine::run`]. Generic over the result only, so
+    /// the operations share the compiled code instead of each getting a copy.
+    fn wait<T>(&mut self, task: JoinHandle<Result<T, String>>) -> Result<T, String> {
         let abort = task.abort_handle();
-        let timeout = running.op_timeout;
-        let outcome = running
+        let timeout = self.op_timeout;
+        let outcome = self
             .runtime
             .block_on(async { tokio::time::timeout(timeout, task).await });
-        running.overdue.retain(|operation| !operation.is_finished());
+        self.overdue.retain(|operation| !operation.is_finished());
         match outcome {
             Ok(Ok(result)) => result,
             Ok(Err(_)) => Err(PANICKED.to_string()),
             Err(_) => {
-                running.overdue.push(abort);
+                self.overdue.push(abort);
                 Err(STILL_RUNNING.to_string())
             }
         }
@@ -545,7 +579,7 @@ impl Shared {
             .iter()
             .map(|p| (p.public_key, p))
             .collect();
-        let key_changed = new.public_key() != control.applied.public_key();
+        let key_changed = new.public_key() != control.applied.public_key;
         let mut removed: Vec<PublicKey> = old_peers.keys().copied().collect();
         removed.retain(|key| !new.peers.iter().any(|p| p.public_key == *key));
         // Peers that are new or whose configured endpoint moved.
@@ -603,14 +637,14 @@ impl Shared {
             .await;
 
         if new.mtu != control.applied.mtu {
-            self.mtu.set(new.mtu);
+            self.mtu.send_replace(new.mtu);
         }
         for public_key in &removed {
             control.tracks.remove(public_key);
         }
         // The device now holds the new peer set whether or not the sockets
         // came back, so this is the baseline for the next diff either way.
-        control.applied = new;
+        control.applied = new.into();
 
         if let Err(e) = written {
             // A key change rebinds the sockets, and that bind failed.

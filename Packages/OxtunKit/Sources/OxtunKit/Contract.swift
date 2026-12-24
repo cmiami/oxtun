@@ -121,7 +121,7 @@ public struct IPCIDR: Hashable, Sendable, Codable, CustomStringConvertible {
 }
 
 /// A peer endpoint as written in a config: a hostname or IP literal, plus port.
-public struct Endpoint: Hashable, Sendable, Codable, CustomStringConvertible {
+public struct Endpoint: Hashable, Sendable, CustomStringConvertible {
     /// Hostname, IPv4 literal, or IPv6 literal WITHOUT brackets.
     public var host: String
     public var port: UInt16
@@ -137,7 +137,7 @@ public struct Endpoint: Hashable, Sendable, Codable, CustomStringConvertible {
 
 // MARK: - Tunnel configuration (wg-quick semantics)
 
-public struct InterfaceConfig: Hashable, Sendable, Codable {
+public struct InterfaceConfig: Hashable, Sendable {
     public var privateKey: WGKey
     public var addresses: [IPCIDR]
     public var listenPort: UInt16?
@@ -158,7 +158,7 @@ public struct InterfaceConfig: Hashable, Sendable, Codable {
     }
 }
 
-public struct PeerConfig: Hashable, Sendable, Codable {
+public struct PeerConfig: Hashable, Sendable {
     public var publicKey: WGKey
     public var presharedKey: WGKey?
     public var endpoint: Endpoint?
@@ -177,7 +177,7 @@ public struct PeerConfig: Hashable, Sendable, Codable {
 
 /// A complete tunnel. Contains secrets: persist ONLY in the Keychain, as
 /// wg-quick text (see `TunnelConfig.wgQuickText` / `init(wgQuick:name:)` in WgQuick.swift).
-public struct TunnelConfig: Hashable, Sendable, Codable {
+public struct TunnelConfig: Hashable, Sendable {
     public var name: String
     public var interface: InterfaceConfig
     public var peers: [PeerConfig]
@@ -437,12 +437,6 @@ public enum ControlResponse: Sendable, Codable, Equatable {
     case failure(message: String)
 }
 
-/// Implemented by the app's tunnel store; called by the control server on behalf of the CLI.
-@MainActor
-public protocol ControlHandling: AnyObject {
-    func handle(_ request: ControlRequest) async -> ControlResponse
-}
-
 // MARK: - Managed deployment (MDM)
 
 /// Keys an administrator sets for the app's preference domain (the app bundle id)
@@ -469,7 +463,7 @@ public enum ManagedVPNPayloadKey {
     public static let wgQuick = OxtunIdentifiers.wgQuickConfigKey
 }
 
-public struct ManagedPolicy: Sendable, Equatable, Codable {
+public struct ManagedPolicy: Sendable, Equatable {
     public var isManaged: Bool
     public var allowUserToggle: Bool
     /// Whether the app may check for and install its own updates.

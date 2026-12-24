@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.4
 // Lets `swift test` run the store, editor, policy, masking and update-rule tests without Xcode.
 // The app itself is built from project.yml.
 import PackageDescription

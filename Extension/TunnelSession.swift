@@ -34,7 +34,6 @@ actor TunnelSession {
     private var phase: Phase = .idle
     private var hooks: ProviderHooks?
     private var config: TunnelConfig?
-    private var mtu: UInt16 = NetworkPlan.defaultMTU
     private var resolved: [String: String] = [:]
     private var engine: Engine?
     private var interfaceName: String?
@@ -47,19 +46,18 @@ actor TunnelSession {
     private var startReported = false
     private var cancelled = false
 
-    private var pathSatisfied = true
+    /// The last path update; nil until the first arrives.
+    private var path: PathSnapshot?
+    private var pathSatisfied: Bool { path?.satisfied ?? true }
     private var isAsleep = false
-    private var pathSignature: String?
-    private var pathSummary = ""
-    private var physicalInterface: String?
     /// The last physical interface index seen. Kept while the network is
     /// away, because sending none would unbind the engine's socket.
     private var bindInterfaceIndex: UInt32?
     /// The index the engine last accepted.
     private var appliedBindIndex: UInt32?
-    private var pathDirty = false
-    /// Set only by a real path change, so a wake does not log a phantom one.
-    private var pathChangeUnreported = false
+    /// What the debounced handling still owes. Only `changed` is reported, so a wake does not log a phantom one.
+    private enum PathWork { case none, recheck, changed }
+    private var pathWork = PathWork.none
 
     private var tickTask: Task<Void, Never>?
     private var pathTask: Task<Void, Never>?
@@ -71,9 +69,9 @@ actor TunnelSession {
     private var statsInFlight = false
     private var settleUntil: ContinuousClock.Instant?
     private var backoff = Backoff()
-    private var nextRetry: ContinuousClock.Instant?
-    private var resolveInFlight = false
-    private var resolveAgain = false
+    /// The lookup pass under way, and the one asked for meanwhile.
+    private enum ResolvePass { case idle, running, again(keepCurrent: Bool) }
+    private var resolvePass = ResolvePass.idle
     /// The reconnect the app asked for, while it runs.
     private(set) var reconnecting: Task<Void, Never>?
 
@@ -111,7 +109,6 @@ actor TunnelSession {
         }
 
         self.config = config
-        mtu = plan.mtu
         self.hooks = hooks
         phase = .preparing
 
@@ -169,8 +166,8 @@ actor TunnelSession {
         updateReasserting()
         // The network changed while the tunnel was starting, or its first
         // path only arrived once the engine had been given none.
-        if pathDirty || bindInterfaceIndex != appliedBindIndex {
-            pathDirty = true
+        if pathWork != .none || bindInterfaceIndex != appliedBindIndex {
+            if pathWork == .none { pathWork = .recheck }
             scheduleDebounce()
         }
     }
@@ -241,7 +238,7 @@ actor TunnelSession {
         }
         // The network usually differs or is still coming up after a wake:
         // run the path-change handling once things settle.
-        pathDirty = true
+        if pathWork == .none { pathWork = .recheck }
         scheduleDebounce()
     }
 
@@ -264,7 +261,7 @@ actor TunnelSession {
         guard reconnecting == nil else { return .ok }
         events.record(.reconnect, "Reconnect requested")
         reconnecting = Task {
-            resetRetry()
+            backoff = Backoff()
             await rebind(reason: "reconnect")
             // A fresh answer, not the address in use: that one may be the dead one.
             await refreshEndpoints(hostnameEndpoints, reason: "reconnect", keepCurrent: false)
@@ -284,7 +281,8 @@ actor TunnelSession {
     /// The one place the engine document is built.
     private func engineConfig() -> EngineConfig {
         guard let config else { preconditionFailure("engine configuration requested before prepare") }
-        var document = EngineConfig(tunnel: config, resolved: resolved, mtu: mtu)
+        var document = EngineConfig(tunnel: config, resolved: resolved,
+                                    mtu: config.interface.mtu ?? NetworkPlan.defaultMTU)
         // Pins the engine's UDP socket to the physical interface, so a full
         // tunnel cannot route the engine's own packets into itself.
         document.bindInterfaceIndex = bindInterfaceIndex
@@ -503,13 +501,11 @@ actor TunnelSession {
         let stalled = peers.filter { $0.condition == .unanswered && $0.silence >= Self.staleAfter }.map(\.peer)
         let unresolved = hostnameEndpoints.filter { resolved[$0.description] == nil }
         guard !stalled.isEmpty || !unresolved.isEmpty else {
-            resetRetry()
+            backoff = Backoff()
             return
         }
         guard pathSatisfied else { return }
-        if let nextRetry, environment.now() < nextRetry { return }
-        let delay = backoff.next()
-        nextRetry = environment.now() + delay
+        guard let delay = backoff.step(at: environment.now()) else { return }
         Log.recovery.info("recovery step: \(stalled.count, privacy: .public) stalled peer(s), \(unresolved.count, privacy: .public) unresolved name(s), transport up \(self.lastStats.transportUp, privacy: .public); next in \(delay.components.seconds, privacy: .public) s")
 
         // A rebind makes every peer handshake again, so stalled peers only
@@ -523,34 +519,31 @@ actor TunnelSession {
         await refreshEndpoints(names, reason: "recovery", keepCurrent: stalled.isEmpty)
     }
 
-    private func resetRetry() {
-        backoff.reset()
-        nextRetry = nil
-    }
-
     /// Re-resolves `endpoints` and pushes a new configuration to the engine for
     /// each literal that changed. A failed lookup keeps the address already in use.
     /// `keepCurrent` keeps it also when it is still among the answers, so
     /// round-robin DNS does not look like a change.
     private func refreshEndpoints(_ endpoints: [Endpoint], reason: String, keepCurrent: Bool = true) async {
         guard !endpoints.isEmpty, phase == .running else { return }
-        if resolveInFlight {
-            // Coalesce: the running pass redoes everything once it finishes.
-            resolveAgain = true
-            return
+        switch resolvePass {
+        case .idle: break
+        // Coalesce: the running pass redoes everything once it finishes, afresh if any caller asked for that.
+        case .running: resolvePass = .again(keepCurrent: keepCurrent); return
+        case .again(let keep): resolvePass = .again(keepCurrent: keep && keepCurrent); return
         }
-        resolveInFlight = true
-        defer { resolveInFlight = false }
+        defer { resolvePass = .idle }
 
         var pending = Array(Set(endpoints))
+        var keep = keepCurrent
         while true {
-            resolveAgain = false
-            let fresh = await environment.resolve(pending, Self.resolveTimeout, keepCurrent ? resolved : [:],
-                                                  physicalInterface)
+            resolvePass = .running
+            let fresh = await environment.resolve(pending, Self.resolveTimeout, keep ? resolved : [:],
+                                                  path?.physicalInterface)
             guard phase == .running else { return }
             await apply(fresh, for: pending, reason: reason)
-            guard phase == .running, resolveAgain else { return }
+            guard phase == .running, case .again(let next) = resolvePass else { return }
             pending = hostnameEndpoints
+            keep = keep && next
         }
     }
 
@@ -602,13 +595,10 @@ actor TunnelSession {
 
     func pathUpdated(_ snapshot: PathSnapshot) {
         guard phase == .running || phase == .preparing else { return }
-        let first = pathSignature == nil
-        let changed = snapshot.signature != pathSignature
+        let first = path == nil
+        let changed = snapshot.signature != path?.signature
         Log.recovery.info("path update: \(snapshot.signature, privacy: .private) (\(first ? "baseline" : changed ? "changed" : "unchanged", privacy: .public))")
-        pathSatisfied = snapshot.satisfied
-        pathSignature = snapshot.signature
-        pathSummary = snapshot.summary
-        physicalInterface = snapshot.physicalInterface
+        path = snapshot
         if let index = snapshot.physicalInterface.map({ if_nametoindex($0) }), index != 0 {
             bindInterfaceIndex = index
         }
@@ -618,12 +608,9 @@ actor TunnelSession {
         // started before the update arrived, without the interface.
         let moved = phase == .running && bindInterfaceIndex != appliedBindIndex
         guard (!first && changed) || moved else { return }
-        if !first && changed {
-            pathChangeUnreported = true
-        }
-        // Dirty stays set through a debounced A -> B -> A flap: the sockets
+        // The work stays owed through a debounced A -> B -> A flap: the sockets
         // still need rebinding even though the signature ends where it began.
-        pathDirty = true
+        if !first && changed { pathWork = .changed } else if pathWork == .none { pathWork = .recheck }
         scheduleDebounce()
     }
 
@@ -637,16 +624,15 @@ actor TunnelSession {
     }
 
     func handlePathChange() async {
-        // While asleep the flag stays set; wake() schedules this again.
-        guard phase == .running, pathDirty, !isAsleep else { return }
-        pathDirty = false
-        if pathChangeUnreported {
-            pathChangeUnreported = false
-            events.record(.networkChanged, "Network changed: \(pathSummary)")
+        // While asleep the work stays owed; wake() schedules this again.
+        guard phase == .running, pathWork != .none, !isAsleep else { return }
+        if pathWork == .changed {
+            events.record(.networkChanged, "Network changed: \(path?.summary ?? "")")
         }
+        pathWork = .none
         guard pathSatisfied else { return }
 
-        resetRetry()
+        backoff = Backoff()
         // Same interface on a new network, or a wake: rebind. A new interface
         // needs its index sent instead; rebind only re-applies the stored one.
         let moved = bindInterfaceIndex != appliedBindIndex

@@ -93,6 +93,7 @@ pub fn parse(json: &str) -> Result<EngineConfig, String> {
     // position, not content.
     let mut doc: Value =
         serde_json::from_str(json).map_err(|e| format!("config is not valid JSON: {e}"))?;
+    // Not `?`: a rejected document holds keys too and has to reach the scrub.
     let result = parse_document(&doc);
     scrub(&mut doc);
     result

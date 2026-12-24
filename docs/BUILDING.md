@@ -7,10 +7,12 @@ how to run the tests, and what an unsigned and a signed build each need.
 
 - A Mac with Xcode and the macOS 26 SDK. The deployment target is macOS 26.0
   and the Swift language mode is 6.
-- Rust 1.95 or newer from <https://rustup.rs>, with the Apple targets:
-  `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. A Debug build
-  needs only the target of the Mac it runs on; a Release build needs both. The
-  build looks for `cargo` in `~/.cargo/bin` and then on `PATH`.
+- Rust through <https://rustup.rs>. `engine/rust-toolchain.toml` pins the exact
+  version, 1.101.0, and both Apple targets; rustup uses that toolchain for every
+  engine build, whatever the default is. If it is not installed yet, run
+  `rustup toolchain install` in `engine/`. A Debug build needs only the target
+  of the Mac it runs on; a Release build needs both. The build looks for
+  `cargo` in `~/.cargo/bin` and then on `PATH`.
 - Network access the first time: for XcodeGen, the engine's crates, and the
   Sparkle package.
 
@@ -284,8 +286,9 @@ new release's `Sparkle-for-Swift-Package-Manager.zip`.
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs only when started by hand (Actions › CI › Run
-workflow), on a macOS runner with Xcode 27 and stable Rust. It runs `make test` and
-`make build`: the same targets as a local run.
+workflow), on a macOS runner with Xcode 27 and the Rust version pinned
+in `engine/rust-toolchain.toml`. It runs `make test` and `make build`: the same
+targets as a local run.
 Nothing in CI is signed, notarized or published, and it has no secrets.
 
 ## Renaming the product

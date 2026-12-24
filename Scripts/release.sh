@@ -41,10 +41,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# Sparkle 2.10.1 (project.yml) as its release archive has it: the code directory hash of each
+# Sparkle 2.11.1 (project.yml) as its release archive has it: the code directory hash of each
 # architecture's signature, for the framework the app ships and for sign_update. Change these
 # together with the version in project.yml.
-SPARKLE_CDHASHES='cdhash H"519d92119ebcce0f0ec7529d21188b6b4a11a30c" or cdhash H"6157a2710a7abf44a4721bbb47dbae8abcc9778f"'
+SPARKLE_CDHASHES='cdhash H"740235628c14bbb5126dcfabcfe78592d6e9a658" or cdhash H"43787932077c209d12714900dd5c7ced1f6f88a5"'
 SIGN_UPDATE_CDHASHES='cdhash H"2af8957e4ad39f049c3cdaa35154564606201a82" or cdhash H"f812be8cef5273e27146c3943c08c0e6b63b193f"'
 # Not base64 of 32 bytes, so no updater can ever accept it as a key.
 PLACEHOLDER_KEY="UNSIGNED-EXERCISE-NOT-A-KEY"

@@ -10,9 +10,15 @@ struct Backoff: Sendable {
     static let maximum: Double = 120
 
     private var current = Backoff.initial
+    /// When the next step may run; nil before the first.
+    private var due: ContinuousClock.Instant?
 
-    mutating func reset() {
-        current = Self.initial
+    /// The delay to the next step, or nil while this one is not due yet.
+    mutating func step(at now: ContinuousClock.Instant) -> Duration? {
+        if let due, now < due { return nil }
+        let delay = next()
+        due = now + delay
+        return delay
     }
 
     /// The next delay; advances the sequence.

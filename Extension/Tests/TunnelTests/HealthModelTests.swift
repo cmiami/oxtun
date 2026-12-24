@@ -96,7 +96,7 @@ import Testing
             #expect(delay >= expected * 0.8 && delay <= min(expected * 1.2, 120))
             expected = min(expected * 2, 120)
         }
-        backoff.reset()
+        backoff = Backoff()
         #expect(backoff.next() <= .seconds(6))
     }
 }

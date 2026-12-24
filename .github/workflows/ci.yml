@@ -15,25 +15,28 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The Xcode the project is developed with. Takes the newest Xcode 27 on the image.
+      # The Xcode the project is developed with. Takes the newest Xcode 27 on the image, which
+      # may be a release candidate (Xcode_27.3_Release_Candidate.app) but not a beta. Only real
+      # directories count: the image also links other names to the same apps.
       - name: Select Xcode
         run: |
-          xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
+          xcode="$(find /Applications -maxdepth 1 -type d -name 'Xcode_27*.app' ! -iname '*beta*' | sort -V | tail -1)"
           [ -n "$xcode" ] || { echo "::error::no Xcode 27 on this runner image"; ls /Applications | grep -i xcode; exit 1; }
           sudo xcode-select --switch "$xcode"
           xcodebuild -version
 
+      # Installs the toolchain, targets and components engine/rust-toolchain.toml pins.
       - name: Rust
+        working-directory: engine
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
+          rustup toolchain install --no-self-update
           rustc --version
 
       - name: Test
