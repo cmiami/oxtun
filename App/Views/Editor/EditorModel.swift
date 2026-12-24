@@ -138,6 +138,15 @@ final class EditorModel {
         return (check, errors)
     }
 
+    /// Whether blocking cuts off everything outside the tunnel, by the same rule the backend goes by: a default
+    /// route for one family is enough. Unfinished text is judged by the routing choice.
+    var blocksAllNetworks: Bool {
+        (try? TunnelConfig(wgQuick: currentText, name: ""))?.isFullTunnel ?? peers.contains(where: \.routesEverything)
+    }
+
+    /// Blocking then cuts the Mac off from the network's own DNS servers too, unless they are local.
+    var blockingNeedsDNS: Bool { blocksAllNetworks && !dns.contains { IPCIDR($0) != nil } }
+
     // MARK: Split tunnel helper
 
     func setRoutesEverything(_ everything: Bool, for peerID: PeerDraft.ID) {

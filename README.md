@@ -8,7 +8,8 @@ A native macOS client for WireGuard tunnels.
 - **Health from handshakes.** A tunnel is shown as connected while its peers answer, and as stale when a peer that should be answering has not completed a handshake for 180 seconds.
 - **Recovery.** After sleep, a network change or a server address change, the tunnel opens a new socket, resolves the server's name again outside the tunnel, and handshakes again.
 - **Rust engine.** Packets are handled by [GotaTun](https://github.com/mullvad/gotatun), a Rust implementation of the WireGuard protocol, linked into the tunnel extension. Packets never pass through Swift.
-- **Configuration.** Import, drop or paste wg-quick `.conf` files, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
+- **Configuration.** Import, drop or paste wg-quick `.conf` files, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, on all Wi-Fi networks except those you list or only on those.
+- **Kill switch.** Per tunnel, off by default: block connections outside the tunnel while it is on, with or without access to the local network. For a tunnel with listed subnets, those subnets are never reached outside it.
 - **Managed deployment.** One MDM configuration profile installs the tunnels, approves the system extension and sets what people may do. See [docs/MDM.md](docs/MDM.md).
 - **Command line and Shortcuts.** The `oxtun` command and four Shortcuts actions: Connect Tunnel, Disconnect Tunnel, Toggle Tunnel and Get Tunnel Status.
 - **Updates.** Signed updates from oxtun.com through [Sparkle](https://sparkle-project.org).

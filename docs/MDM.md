@@ -186,12 +186,42 @@ Off on the office Wi-Fi, on everywhere else:
 </array>
 ```
 
+On only on the listed Wi-Fi networks, as the app's "Only those listed": a
+`Connect` rule with `InterfaceTypeMatch` `WiFi` and `SSIDMatch`, then a
+`Disconnect` rule with `InterfaceTypeMatch` `WiFi`.
+
 Rules can also match on `InterfaceTypeMatch` (`Ethernet`, `WiFi`),
 `DNSDomainMatch`, `DNSServerAddressMatch` and `URLStringProbe`.
 
 The app never changes a profile's on-demand setting. When the user is allowed
 to disconnect a tunnel whose rules say "connect", the system may bring it
 straight back up.
+
+### Kill switch
+
+The app never changes a profile's VPN configuration, so blocking connections
+outside a profile's tunnel is set in the payload. These keys go in the `VPN`
+dictionary; the values are the integers 0 and 1.
+
+| Tunnel | Keys |
+| --- | --- |
+| All traffic (`0.0.0.0/0`, `::/0`) | `IncludeAllNetworks` 1, `ExcludeAPNs` 0, `ExcludeCellularServices` 0 |
+| Listed subnets | `EnforceRoutes` 1 |
+| Either, to keep the local network reachable | also `ExcludeLocalNetworks` 1, and with `IncludeAllNetworks` `ExcludeDeviceCommunication` 1 (0 to block it) |
+
+Do not set `IncludeAllNetworks` for a tunnel with listed subnets: everything
+else would be cut off. macOS ignores `EnforceRoutes` when `IncludeAllNetworks`
+is 1. With `IncludeAllNetworks`:
+
+- prefer an IP address as the `Endpoint`, so that connecting does not depend on
+  a DNS lookup outside the tunnel;
+- give the configuration a `DNS` server that is reachable through the tunnel;
+- test on one Mac first: with an always-connect on-demand rule and a server that
+  is down, the Mac may have no network, and so may not reach the MDM server.
+
+The example profile routes one subnet and sets `EnforceRoutes` and
+`ExcludeLocalNetworks`. [ARCHITECTURE.md](ARCHITECTURE.md#kill-switch) explains
+the choice of flags.
 
 ### What the payload cannot lock
 
@@ -231,13 +261,22 @@ identifier):
 | `Managed` | Boolean | `true` puts the app in managed mode. |
 | `AllowUserToggle` | Boolean, default `true` | `false` removes the user's connect, disconnect and reconnect control in the app, the command-line tool and Shortcuts. |
 | `AllowUpdates` | Boolean, default `true` | `false` turns the app's updater off: it makes no update checks, and the administrator deploys new versions. See [Updates](#updates). |
+| `BlockOutsideTunnel` | Boolean, default `false` | `true` turns "Block connections outside the tunnel" on for every tunnel the user created, and the user cannot turn it off in the app. For Macs that are not in managed mode; see below. |
 
 The app honours these only when a profile forces them
 (`CFPreferencesAppValueIsForced`). A value the user sets with
 `defaults write`, or passes as a launch argument, is ignored.
 `AllowUserToggle` and `AllowUpdates` are read only when `Managed` is forced to
 true. A forced key whose value is not a Boolean takes its restrictive meaning:
-managed, no toggle, no updates.
+managed, no toggle, no updates, blocking on.
+
+`BlockOutsideTunnel` works without `Managed`. It is meant for Macs whose users
+keep their own tunnels, and has no effect on a profile's tunnels, which carry
+their own flags (see [Kill switch](#kill-switch)). Stopped tunnels follow when
+the app next loads its tunnels, which it does when it notices the policy; a
+tunnel that is connected at that moment follows once it is disconnected and the
+app loads its tunnels again or connects it. The user can still disconnect the
+tunnel, and "Allow local network" stays the user's choice.
 
 ### Updates
 

@@ -63,7 +63,7 @@ A tunnel configuration is wg-quick text and contains a private key.
 **The app** stores each configuration as one generic password item in the
 user's data protection Keychain (service `cc.oxtun.Oxtun.tunnels`, account =
 tunnel UUID, accessible after first unlock, this device only). Per-tunnel
-settings that are not secret (on-demand, trusted Wi-Fi names, group) are in
+settings that are not secret (on-demand, listed Wi-Fi names, kill switch, group) are in
 the app's UserDefaults.
 
 **The VPN configuration** that the app saves through `NETunnelProviderManager`
@@ -71,7 +71,7 @@ carries only the tunnel's UUID in its provider configuration. macOS keeps VPN
 configurations in `/Library/Preferences/com.apple.networkextension.plist`,
 which local users can read, so the app never writes the configuration text
 there. That file does hold the tunnel's name and, while on-demand is on, its
-on-demand rules, which include the trusted Wi-Fi names. The server address
+on-demand rules, which include the listed Wi-Fi names. The server address
 shown there is "WireGuard".
 
 **The extension** runs as root and cannot read the user's Keychain. The text
@@ -216,6 +216,59 @@ starting after a stop is stopped again.
   domains, and to the search domains otherwise. A DNS server address with a
   zone (`fe80::53%en0`) is refused when the configuration is read.
 
+### Kill switch
+
+"Block connections outside the tunnel" is a per-tunnel setting, off by default.
+`App/Store/TunnelRules.swift` maps it to flags of the VPN configuration, which
+macOS enforces; the extension takes no part in the blocking.
+
+| Tunnel | Flags | Effect |
+| --- | --- | --- |
+| Routes cover all of IPv4 or all of IPv6 | `includeAllNetworks` | What does not go through the tunnel is dropped, also while it connects or reconnects. With a default route for one family only, the other family is blocked too. |
+| Listed subnets | `enforceRoutes` | The subnets are reached through the tunnel only, whatever routes the local network or an app sets. Other traffic is left alone. |
+
+Neither flag serves both. `includeAllNetworks` on a split tunnel would cut off
+everything the tunnel does not carry. `enforceRoutes` does not cover default
+routes, according to Apple's Device Management reference, and says nothing
+about traffic while the tunnel reconnects. macOS ignores `enforceRoutes` when
+both are set, so the app sets one.
+
+"Allow local network" (on by default) sets `excludeLocalNetworks`. What counts
+as local is what the network says is local, so on a hostile network turning it
+off is the stricter choice. With `includeAllNetworks` the app also turns off
+`excludeAPNs` and `excludeCellularServices`, which are on by default and would
+send that traffic around the tunnel, and lets `excludeDeviceCommunication`
+follow "Allow local network". macOS always exempts DHCP, captive portal sign-in
+and traffic to companion devices.
+
+- **Not a permanent block.** Disconnecting ends it, and so does an on-demand
+  rule that disconnects. The app turns on-demand off on a manual disconnect, so
+  nothing holds the network shut afterwards.
+- **Endpoint names.** Apple does not document whether a lookup made for the
+  extension gets past `includeAllNetworks`, and developers have reported that it
+  may not. The start therefore asks the default resolver and the
+  physical interface's at once. If both fail the tunnel still starts, and
+  recovery asks through the physical interface with its usual backoff. An
+  endpoint given as an IP address does not depend on any of this.
+- **Without a DNS server** in a full tunnel's configuration, the network's own
+  resolver may be out of reach; the editor says so.
+- **Store-only starts** pass through the connecting state, in which macOS
+  already drops the traffic of existing connections. The app saves the flags as
+  off for such a start and puts them back when it ends, however it ends. Before
+  every start it compares the flags with the settings, and does not start the
+  tunnel if it cannot save them.
+- **System starts.** The flags are in the VPN configuration, not in the
+  extension's stored copy, so they apply to starts by macOS too.
+- **Changing the setting** reconnects a running tunnel, and the flags are
+  saved between the two connections, not under the running one.
+- **Updates.** Replacing the extension stops the tunnel; the app connects it
+  again afterwards. The Mac may be unprotected, or offline, in between. For that
+  reason an update that is ready to install does not displace a user's blocking
+  tunnel by itself (see [Updates](#updates)).
+
+An administrator can require blocking for the tunnels users create; see
+[MDM.md](MDM.md).
+
 ### Health
 
 Every 5 seconds the session reads the engine's statistics. `PeerHealth.swift`
@@ -271,7 +324,9 @@ the session in the order the system sent them.
 Lookups use DNS-SD (`DNSServiceGetAddrInfo`), not `getaddrinfo`, so that
 re-resolution can be scoped to the physical interface: under a full tunnel the
 system resolver is the tunnel's own DNS server, which cannot be reached when
-the endpoint is dead. The lookup at start uses the default resolver.
+the endpoint is dead. The lookup at start uses the default resolver, and with
+`includeAllNetworks` set also the physical interface's, at the same time (see
+[Kill switch](#kill-switch)).
 
 - IPv4 answers are preferred; IPv6 is used when there is no usable IPv4.
   A records are not asked for when the interface has no routable IPv4 address.
@@ -348,7 +403,7 @@ error.
 
 ## Managed mode
 
-`App/System/ManagedPolicyReader.swift` reads three keys from the app's
+`App/System/ManagedPolicyReader.swift` reads four keys from the app's
 preference domain and honours them only when a configuration profile forces
 them (`CFPreferencesAppValueIsForced`). The policy is read again before every
 action it could forbid, in the app, for CLI requests and for Shortcuts.
@@ -378,7 +433,9 @@ installed automatically (managed, or with "Automatically download and install
 updates" on) therefore waits until no tunnel is connected or connecting, and
 for a user who controls updates also until no window is open. Quitting the app
 installs it as well. After 7 days of waiting it is installed regardless, so a
-security fix is not put off indefinitely. While one waits, the menu bar menu
+security fix is not put off indefinitely; only while a tunnel that blocks
+connections outside it is up does it go on waiting for a user who controls
+updates. While one waits, the menu bar menu
 offers "Install Update and Relaunch", which installs it at once.
 
 ## Logging and redaction

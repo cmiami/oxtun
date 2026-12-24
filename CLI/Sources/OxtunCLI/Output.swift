@@ -41,6 +41,8 @@ struct TunnelOutput: Codable, Equatable {
     var addresses: [String]
     var routes: [String]
     var onDemand: Bool
+    /// Whether connections outside the tunnel are blocked while it is on. Absent if the app does not say.
+    var blocksOutsideTunnel: Bool?
     /// Why the last start or stop failed, as the app tells it.
     var lastError: String?
     /// Present while the tunnel is up.
@@ -53,6 +55,7 @@ struct TunnelOutput: Codable, Equatable {
         addresses = tunnel.addresses.map(\.description)
         routes = tunnel.routes.map(\.description)
         onDemand = tunnel.onDemand
+        blocksOutsideTunnel = tunnel.blocksOutsideTunnel
         lastError = tunnel.lastError
         runtime = tunnel.runtime.map { runtime in
             Runtime(health: runtime.health.rawValue,

@@ -50,6 +50,14 @@ final class TunnelStore {
     var canEditTunnels: Bool { !policy.isManaged }
     var canToggle: Bool { !policy.isManaged || policy.allowUserToggle }
 
+    /// Whether this tunnel is set to block connections outside it, by the user, a profile or the policy.
+    func blocksOutside(_ tunnel: Tunnel) -> Bool {
+        tunnel.preferences.blockOutsideTunnel || (policy.requiresBlocking && !tunnel.isProfileInstalled)
+    }
+
+    /// Whether a tunnel that is up or coming up blocks connections outside it.
+    var isBlocking: Bool { tunnels.contains { $0.isOnOrStarting && blocksOutside($0) } }
+
     /// Whether this tunnel's configuration may be shown, changed or removed here.
     func canModify(_ tunnel: Tunnel) -> Bool { canEditTunnels && !tunnel.isProfileInstalled }
 
@@ -87,12 +95,13 @@ final class TunnelStore {
             // there are (the runtime is stripped as it arrives, see `record`), or the reason a start failed,
             // which can name any of them.
             return TunnelSummary(id: tunnel.id, name: tunnel.name, state: state, onDemand: tunnel.preferences.onDemand, runtime: runtime,
-                                 lastError: lastError == nil ? nil : Self.administratorMessage, hasCompletedHandshake: handshake)
+                                 lastError: lastError == nil ? nil : Self.administratorMessage, hasCompletedHandshake: handshake,
+                                 blocksOutsideTunnel: blocksOutside(tunnel))
         }
         return TunnelSummary(id: tunnel.id, name: tunnel.name, state: state,
                              addresses: tunnel.config?.interface.addresses ?? [], routes: tunnel.routes,
                              onDemand: tunnel.preferences.onDemand, runtime: runtime, lastError: lastError,
-                             hasCompletedHandshake: handshake)
+                             hasCompletedHandshake: handshake, blocksOutsideTunnel: blocksOutside(tunnel))
     }
 
     /// The only reason given for an administrator's tunnel. Command-line output, so English.
@@ -233,7 +242,11 @@ final class TunnelStore {
         let preferences = preferences ?? tunnel(tunnelID)?.preferences ?? TunnelPreferences()
         // A tunnel that is still connecting was started with the old text too.
         let wasUp = tunnel(tunnelID)?.isOnOrStarting ?? false
-        let changed = tunnel(tunnelID)?.wgQuick != wgQuick
+        // macOS takes up a change of the blocking flags reliably only with a new connection.
+        let changed = tunnel(tunnelID).map {
+            $0.wgQuick != wgQuick || $0.preferences.blockOutsideTunnel != preferences.blockOutsideTunnel
+                || (blocksOutside($0) && $0.preferences.allowLocalNetwork != preferences.allowLocalNetwork)
+        } ?? true
         do {
             try await backend.save(id: tunnelID, name: name, wgQuick: wgQuick, preferences: preferences)
         } catch {

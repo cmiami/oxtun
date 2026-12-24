@@ -517,6 +517,37 @@ import os
         await session.stop(reason: "test")
     }
 
+    /// The interfaces the start's lookups were scoped to, and the address the engine was given.
+    private func startLookups(blocking: Bool, answering answer: String?) async throws -> (asked: Set<String>, endpoint: String) {
+        let name = "vpn.example.test:51820"
+        let asked = OSAllocatedUnfairLock(initialState: Set<String>())
+        let session = TunnelSession(events: EventLog(), environment: SessionEnvironment(
+            now: { ContinuousClock().now },
+            sleep: { _ in try? await Task.sleep(for: .seconds(3600)) },
+            paths: { AsyncStream { $0.yield(TestNetwork.path(TestNetwork.loopback, signature: "baseline")) } },
+            resolve: { _, _, _, interface in
+                let scope = interface ?? "default"
+                asked.withLock { _ = $0.insert(scope) }
+                return scope == answer ? [name: "192.0.2.9:51820"] : [:]
+            }))
+        let provider = NEPacketTunnelProvider()
+        _ = try await session.prepare(wgQuick: Sample.config(endpoint: name, keepalive: true), name: "t",
+                                      hooks: ProviderHooks(provider: provider), blocking: blocking)
+        try await session.start(tunFD: -1, interfaceName: "utun-test")
+        let endpoint = Fake.endpoint
+        await session.stop(reason: "test")
+        return (asked.withLock { $0 }, endpoint)
+    }
+
+    @Test func aBlockingTunnelLooksItsEndpointUpBothWays() async throws {
+        for scope in ["default", TestNetwork.loopback] {
+            let result = try await startLookups(blocking: true, answering: scope)
+            #expect(result.asked == ["default", TestNetwork.loopback])
+            #expect(result.endpoint == "192.0.2.9:51820")
+        }
+        #expect(try await startLookups(blocking: false, answering: "default").asked == ["default"])
+    }
+
     @Test func aReconnectDuringALookupStillGetsAFreshAnswer() async throws {
         let name = "vpn.example.test:51820"
         let kept = OSAllocatedUnfairLock(initialState: [[String: String]]())

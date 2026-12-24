@@ -172,15 +172,45 @@ struct TunnelEditorView: View {
                 Toggle("Connect automatically on Wi-Fi", isOn: $editor.preferences.onDemand)
                 if editor.preferences.onDemand {
                     Toggle("Also on Ethernet", isOn: $editor.preferences.onDemandEthernet)
-                    LabeledContent("Stay off on these Wi-Fi networks") {
-                        TokenField(title: "Wi-Fi networks to stay off on", tokens: $editor.preferences.trustedSSIDs, prompt: Text("Network name"),
+                    let only = editor.preferences.onDemandOnlyListed
+                    Picker("Wi-Fi networks", selection: $editor.preferences.onDemandOnlyListed) {
+                        Text("All except those listed").tag(false)
+                        Text("Only those listed").tag(true)
+                    }
+                    .pickerStyle(.menu)
+                    LabeledContent(only ? "Connect only on these Wi-Fi networks" : "Stay off on these Wi-Fi networks") {
+                        TokenField(title: only ? "Wi-Fi networks to connect on" : "Wi-Fi networks to stay off on",
+                                   tokens: $editor.preferences.trustedSSIDs, prompt: Text("Network name"),
                                    // A network name can contain spaces and commas; Return ends it.
                                    isSeparator: \.isNewline)
                     }
+                    if only { caption("On any other Wi-Fi network the tunnel is disconnected, even if you connect it yourself.") }
                 }
+            }
+
+            Section("Kill Switch") {
+                let required = model.store.policy.requiresBlocking
+                Toggle("Block connections outside the tunnel", isOn: required ? .constant(true) : $editor.preferences.blockOutsideTunnel)
+                    .disabled(required)
+                if required { caption("Required by your organization.") }
+                if required || editor.preferences.blockOutsideTunnel {
+                    Toggle("Allow local network", isOn: $editor.preferences.allowLocalNetwork)
+                    if editor.blockingNeedsDNS {
+                        caption("Add a DNS server that is reachable through the tunnel. Without one, names may not resolve while other connections are blocked.")
+                    }
+                }
+                caption(editor.blocksAllNetworks
+                    ? "Other connections are blocked while the tunnel is on, even when its peers do not answer."
+                    : "The listed subnets are never reached outside the tunnel while it is on. Other connections are not affected.")
+                caption("Nothing is blocked while the tunnel is off, including where On Demand keeps it off.")
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// Explains the setting above it. Visible text, so VoiceOver reads it as its own stop.
+    private func caption(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.callout).foregroundStyle(Ink.secondary).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Text

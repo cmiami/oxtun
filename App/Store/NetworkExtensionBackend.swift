@@ -12,6 +12,8 @@ final class NetworkExtensionBackend: TunnelBackend {
     var extensionWillBeNeeded: () -> Void = {}
     /// Awaited before a tunnel starts; returns once the system extension is active.
     var ensureExtensionReady: (_ wait: Bool) async throws -> Void = { _ in }
+    /// Whether an administrator requires the user's tunnels to block connections outside them, read now.
+    var blockingRequired: () -> Bool = { false }
 
     private var managers: [UUID: NETunnelProviderManager] = [:]
     private var lastStates: [UUID: TunnelSummary.State] = [:]
@@ -23,6 +25,8 @@ final class NetworkExtensionBackend: TunnelBackend {
     private var savesInFlight = 0
     /// Counts saves begun, so a load that overlapped one is not taken for the whole list.
     private var savesBegun = 0
+    /// Store-only starts under way, for which on-demand and the blocking flags are off.
+    private var storeOnlyStarts = 0
 
     init() {
         let center = NotificationCenter.default
@@ -96,6 +100,9 @@ final class NetworkExtensionBackend: TunnelBackend {
                 lastStates[id] = state
                 var preferences = TunnelPreferences()
                 preferences.onDemand = manager.isOnDemandEnabled
+                let blocking = TunnelBlocking(of: proto)
+                preferences.blockOutsideTunnel = blocking.isOn
+                preferences.allowLocalNetwork = blocking.excludeLocalNetworks
                 result.append(BackendTunnel(id: id, name: name, wgQuick: text, preferences: preferences, state: state, isProfileInstalled: true))
                 continue
             }
@@ -110,7 +117,13 @@ final class NetworkExtensionBackend: TunnelBackend {
         // A profile's tunnel can connect on demand before the user does anything.
         if !profileInstalled.isEmpty { extensionWillBeNeeded() }
         lastStates = lastStates.filter { managers[$0.key] != nil }
-        if savesBegun == savesBefore { Task { await eraseRemovedTunnels() } }
+        if savesBegun == savesBefore {
+            let texts = Dictionary(result.filter { !$0.isProfileInstalled }.map { ($0.id, $0.wgQuick) }, uniquingKeysWith: { first, _ in first })
+            Task {
+                await applyBlocking(texts)
+                await eraseRemovedTunnels()
+            }
+        }
         return result.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
@@ -127,7 +140,7 @@ final class NetworkExtensionBackend: TunnelBackend {
         manager.protocolConfiguration = proto
         manager.localizedDescription = name
         manager.isEnabled = true
-        manager.onDemandRules = preferences.onDemand ? Self.onDemandRules(for: preferences) : nil
+        manager.onDemandRules = preferences.onDemand ? OnDemandRules.rules(for: preferences) : nil
 
         // Keychain first: if it fails nothing else has changed.
         let previous = try KeychainStore.read(id)
@@ -137,6 +150,9 @@ final class NetworkExtensionBackend: TunnelBackend {
         let status = manager.connection.status
         let running = status == .connected || status == .connecting || status == .reasserting
         manager.isOnDemandEnabled = preferences.onDemand && previous == wgQuick && running
+        // macOS handles a change of the blocking flags under a running tunnel badly. The store connects such a tunnel
+        // again after a change, and start sets the flags then.
+        if !running { blocking(preferences, wgQuick: wgQuick).apply(to: proto) }
         // From the Keychain write on: until the configuration is saved, the item has none.
         savesInFlight += 1
         savesBegun += 1
@@ -191,8 +207,15 @@ final class NetworkExtensionBackend: TunnelBackend {
             return
         }
         guard let text = try KeychainStore.read(id) else { throw BackendError.configurationUnreadable }
-        if !manager.isEnabled {
+        // Flags being saved right now are not in force yet, though the manager already shows them; during a
+        // store-only start they are off.
+        while savesInFlight > 0 || storeOnlyStarts > 0 { try await Task.sleep(for: .milliseconds(20)) }
+        // The flags are normally in place since the tunnel was saved. They are not when the administrator's policy
+        // changed, or the app quit during a store-only start. Not starting is better than starting unprotected.
+        let blocking = blocking(loadPreferences(id), wgQuick: text)
+        if !manager.isEnabled || blocking != TunnelBlocking(of: manager.protocolConfiguration) {
             manager.isEnabled = true
+            blocking.apply(to: manager.protocolConfiguration)
             try await persist(manager)
         }
         // A manual stop turns on-demand off (see stop); a start brings the user's choice back.
@@ -227,6 +250,26 @@ final class NetworkExtensionBackend: TunnelBackend {
         if manager.isOnDemandEnabled != wanted {
             manager.isOnDemandEnabled = wanted
             try await persist(manager)
+        }
+    }
+
+    /// The flags a tunnel of the user's own should have now.
+    private func blocking(_ preferences: TunnelPreferences, wgQuick: String) -> TunnelBlocking {
+        TunnelBlocking(preferences: preferences, required: blockingRequired(),
+                       isFullTunnel: (try? TunnelConfig(wgQuick: wgQuick, name: ""))?.isFullTunnel ?? false)
+    }
+
+    /// Brings stopped tunnels in line after the administrator's policy changed, for starts macOS makes by itself.
+    /// A tunnel that is up is left alone, since macOS handles a change of these flags under it badly; it follows
+    /// when the app next loads its tunnels or starts it.
+    private func applyBlocking(_ texts: [UUID: String]) async {
+        for (id, text) in texts {
+            guard savesInFlight == 0, storeOnlyStarts == 0, let manager = managers[id], manager.isEnabled,
+                  manager.connection.status == .disconnected else { continue }
+            let wanted = blocking(loadPreferences(id), wgQuick: text)
+            guard wanted != TunnelBlocking(of: manager.protocolConfiguration) else { continue }
+            wanted.apply(to: manager.protocolConfiguration)
+            try? await persist(manager)
         }
     }
 
@@ -276,12 +319,27 @@ final class NetworkExtensionBackend: TunnelBackend {
     /// Starts the extension only to store `text`, or with no text to delete the stored copy. The extension
     /// ends the start itself, with an error that says the copy was stored, and no tunnel comes up.
     private func storeOnlyStart(_ manager: NETunnelProviderManager, text: String?) async throws {
-        // On-demand stays off for the duration, so macOS cannot start the tunnel for real in between.
-        if !manager.isEnabled || manager.isOnDemandEnabled {
+        storeOnlyStarts += 1
+        defer { storeOnlyStarts -= 1 }
+        // On-demand stays off for the duration, so macOS cannot start the tunnel for real in between. So does
+        // blocking: macOS drops the traffic of existing connections as soon as such a tunnel starts connecting.
+        let blocking = TunnelBlocking(of: manager.protocolConfiguration)
+        if !manager.isEnabled || manager.isOnDemandEnabled || blocking.isOn {
             manager.isEnabled = true
             manager.isOnDemandEnabled = false
+            TunnelBlocking.off.apply(to: manager.protocolConfiguration)
             try await persist(manager)
         }
+        guard blocking.isOn else { return try await runStoreOnlyStart(manager, text: text) }
+        // Back on however the start ended. If saving fails here, start() puts the flags back before the tunnel is used.
+        let outcome: Result<Void, Error>
+        do { outcome = .success(try await runStoreOnlyStart(manager, text: text)) } catch { outcome = .failure(error) }
+        blocking.apply(to: manager.protocolConfiguration)
+        try await persist(manager)
+        try outcome.get()
+    }
+
+    private func runStoreOnlyStart(_ manager: NETunnelProviderManager, text: String?) async throws {
         var options: [String: NSObject] = [OxtunIdentifiers.startOptionStoreOnlyKey: true as NSNumber]
         if let text { options[OxtunIdentifiers.wgQuickConfigKey] = text as NSString }
         // The last error may still be the success of an earlier hand-over; then only a start seen running counts.
@@ -376,7 +434,13 @@ final class NetworkExtensionBackend: TunnelBackend {
     private func persist(_ manager: NETunnelProviderManager) async throws {
         savesInFlight += 1
         defer { savesInFlight -= 1 }
-        try await Self.callback { manager.saveToPreferences(completionHandler: $0) }
+        do {
+            try await Self.callback { manager.saveToPreferences(completionHandler: $0) }
+        } catch {
+            // Drop the unsaved edits, so the manager does not show settings that are not in force.
+            try? await Self.callback { manager.loadFromPreferences(completionHandler: $0) }
+            throw error
+        }
         // A saved manager must be reloaded before its connection can be started.
         try await Self.callback { manager.loadFromPreferences(completionHandler: $0) }
     }
@@ -417,30 +481,6 @@ final class NetworkExtensionBackend: TunnelBackend {
         case .disconnecting: .disconnecting
         @unknown default: .invalid
         }
-    }
-
-    /// Rules are first-match-wins, so trusted networks must come before the connect rules.
-    private static func onDemandRules(for preferences: TunnelPreferences) -> [NEOnDemandRule] {
-        var rules: [NEOnDemandRule] = []
-        if !preferences.trustedSSIDs.isEmpty {
-            let trusted = NEOnDemandRuleDisconnect()
-            trusted.interfaceTypeMatch = .wiFi
-            trusted.ssidMatch = preferences.trustedSSIDs
-            rules.append(trusted)
-        }
-        let wifi = NEOnDemandRuleConnect()
-        wifi.interfaceTypeMatch = .wiFi
-        rules.append(wifi)
-        if preferences.onDemandEthernet {
-            let ethernet = NEOnDemandRuleConnect()
-            ethernet.interfaceTypeMatch = .ethernet
-            rules.append(ethernet)
-        } else {
-            let ethernet = NEOnDemandRuleIgnore()
-            ethernet.interfaceTypeMatch = .ethernet
-            rules.append(ethernet)
-        }
-        return rules
     }
 }
 

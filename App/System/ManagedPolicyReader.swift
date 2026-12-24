@@ -34,8 +34,16 @@ struct ManagedPreferencesSource: ManagedPreferenceSource {
 enum ManagedPolicyReader {
     /// A forced key that cannot be read as a Boolean takes its restrictive meaning.
     static func policy(from source: any ManagedPreferenceSource) -> ManagedPolicy {
+        // Read with or without management: it is about the tunnels users create themselves.
+        let requiresBlocking = switch source.forcedValue(forKey: ManagedPolicyKey.blockOutsideTunnel) {
+        case .notForced, .bool(false): false
+        case .bool(true), .invalid: true
+        }
         switch source.forcedValue(forKey: ManagedPolicyKey.managed) {
-        case .notForced, .bool(false): return .standalone
+        case .notForced, .bool(false):
+            var policy = ManagedPolicy.standalone
+            policy.requiresBlocking = requiresBlocking
+            return policy
         case .bool(true), .invalid: break
         }
         let allowUserToggle = switch source.forcedValue(forKey: ManagedPolicyKey.allowUserToggle) {
@@ -46,6 +54,6 @@ enum ManagedPolicyReader {
         case .notForced, .bool(true): true
         case .bool(false), .invalid: false
         }
-        return ManagedPolicy(isManaged: true, allowUserToggle: allowUserToggle, allowUpdates: allowUpdates)
+        return ManagedPolicy(isManaged: true, allowUserToggle: allowUserToggle, allowUpdates: allowUpdates, requiresBlocking: requiresBlocking)
     }
 }

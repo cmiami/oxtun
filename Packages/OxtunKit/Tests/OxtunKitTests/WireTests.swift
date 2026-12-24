@@ -250,7 +250,7 @@ private let wireDate = Date(timeIntervalSince1970: 1_800_000_000)
     @Test func controlResponses() throws {
         let summaries = [
             TunnelSummary(id: UUID(), name: "office", state: .connected, addresses: [cidr("10.0.0.2/32")],
-                          routes: [cidr("10.0.0.0/24"), cidr("::/0")], onDemand: true, runtime: runtime),
+                          routes: [cidr("10.0.0.0/24"), cidr("::/0")], onDemand: true, runtime: runtime, blocksOutsideTunnel: true),
             TunnelSummary(id: UUID(), name: "home", state: .disconnected),
         ]
         let responses: [ControlResponse] = [
@@ -307,6 +307,9 @@ private let wireDate = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(preferences.trustedSSIDs.isEmpty)
         #expect(preferences.onDemandEthernet)
         #expect(preferences.group == nil)
+        #expect(!preferences.onDemandOnlyListed)
+        #expect(!preferences.blockOutsideTunnel)
+        #expect(preferences.allowLocalNetwork)
     }
 
     @Test func roundTrips() throws {
@@ -315,6 +318,9 @@ private let wireDate = Date(timeIntervalSince1970: 1_800_000_000)
         preferences.trustedSSIDs = ["Home", "Café ✓"]
         preferences.onDemandEthernet = false
         preferences.group = "Work"
+        preferences.onDemandOnlyListed = true
+        preferences.blockOutsideTunnel = true
+        preferences.allowLocalNetwork = false
         #expect(try roundTrip(preferences) == preferences)
         #expect(try roundTrip(TunnelPreferences()) == TunnelPreferences())
     }

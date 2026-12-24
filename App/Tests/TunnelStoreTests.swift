@@ -15,6 +15,7 @@ private final class FakeBackend: TunnelBackend {
     var reconnectReplies: [ProviderResponse] = []
     var holdsLoad = false
     var holdsPreparation = false
+    var stopsAtOnce = false
     private(set) var statusRequests = 0
     private(set) var suspensions = 0
     private(set) var started: [UUID] = []
@@ -43,7 +44,7 @@ private final class FakeBackend: TunnelBackend {
     func save(id: UUID, name: String, wgQuick: String, preferences: TunnelPreferences) async throws {}
     func remove(id: UUID) async throws { removed.append(id) }
     func handOver(id: UUID, waitForSetup: Bool) async throws {}
-    func stop(id: UUID) async throws {}
+    func stop(id: UUID) async throws { if stopsAtOnce { onStateChange?(id, .disconnected) } }
     func suspendUserTunnels() async { suspensions += 1 }
     func startFailure(id: UUID) async -> String? { nil }
     func send(_ request: ProviderRequest, to id: UUID) async throws -> ProviderResponse {
@@ -60,9 +61,11 @@ private final class FakeBackend: TunnelBackend {
 
 private final class TestPolicy: ManagedPreferenceSource {
     var managed = false
+    var blocking = false
 
     func forcedValue(forKey key: String) -> ForcedPreference {
-        key == ManagedPolicyKey.managed && managed ? .bool(true) : .notForced
+        if key == ManagedPolicyKey.blockOutsideTunnel, blocking { return .bool(true) }
+        return key == ManagedPolicyKey.managed && managed ? .bool(true) : .notForced
     }
 }
 
@@ -169,6 +172,41 @@ private func untilHolding(_ backend: FakeBackend) async {
         #expect(store.tunnel(own.id)?.lastError == "no answer")
         await store.reconnect(own.id)
         #expect(store.tunnel(own.id)?.lastError == nil)
+    }
+
+    @Test func changingTheKillSwitchRestartsARunningTunnel() async throws {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        await store.ensureLoaded()
+        var preferences = TunnelPreferences()
+        preferences.group = "Work"
+        // Of no consequence while nothing is blocked.
+        preferences.allowLocalNetwork = false
+        try await store.save(id: own.id, name: "Own", wgQuick: own.wgQuick, preferences: preferences)
+        #expect(backend.started.isEmpty)
+        preferences.blockOutsideTunnel = true
+        backend.stopsAtOnce = true
+        try await store.save(id: own.id, name: "Own", wgQuick: own.wgQuick, preferences: preferences)
+        #expect(backend.started == [own.id])
+    }
+
+    @Test func theSummarySaysWhetherATunnelBlocks() async {
+        let backend = FakeBackend()
+        let policy = TestPolicy()
+        var blocking = record("Blocking", state: .connected)
+        blocking.preferences.blockOutsideTunnel = true
+        let assigned = record("Assigned", profile: true)
+        backend.records = [blocking, record("Plain"), assigned]
+        let store = TunnelStore(backend: backend, policySource: policy)
+        await store.ensureLoaded()
+        #expect(store.summaries.map(\.blocksOutsideTunnel) == [true, false, false])
+        #expect(store.isBlocking)
+        // The policy covers the user's tunnels; a profile's carries its own flags.
+        policy.blocking = true
+        await store.refreshPolicy()
+        #expect(store.summaries.map(\.blocksOutsideTunnel) == [true, true, false])
     }
 
     @Test func eventsReplaceThoseFetchedBefore() async {

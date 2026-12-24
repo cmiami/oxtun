@@ -86,7 +86,10 @@ actor TunnelSession {
     /// Parses and validates the configuration and resolves endpoints, all
     /// before anything on the system is changed. A name that does not resolve
     /// is not fatal: the peer starts without an endpoint and recovery retries.
-    func prepare(wgQuick text: String, name: String, hooks: ProviderHooks) async throws -> NetworkPlan {
+    ///
+    /// `blocking`: macOS drops traffic outside the tunnel from the moment the
+    /// tunnel starts connecting (`includeAllNetworks`).
+    func prepare(wgQuick text: String, name: String, hooks: ProviderHooks, blocking: Bool = false) async throws -> NetworkPlan {
         guard phase == .idle else { throw TunnelError.cancelled }
         // The same check the app runs on import; profile-installed
         // configurations never pass through the app. The name is only a label
@@ -126,7 +129,14 @@ actor TunnelSession {
 
         let names = hostnameEndpoints
         // Unscoped: the tunnel is not up yet, so nothing has to be bypassed.
-        let resolved = await environment.resolve(names, Self.startResolveTimeout, [:], nil)
+        async let unscoped = environment.resolve(names, Self.startResolveTimeout, [:], nil)
+        var resolved: [String: String] = [:]
+        if blocking, let interface = path?.physicalInterface {
+            // Apple does not document which lookups get past the block. The one through the
+            // physical interface is the one recovery makes too; asking both ways costs no time.
+            resolved = await environment.resolve(names, Self.startResolveTimeout, [:], interface)
+        }
+        resolved.merge(await unscoped) { scoped, _ in scoped }
         guard phase == .preparing else { throw TunnelError.cancelled }
         self.resolved = resolved
 
