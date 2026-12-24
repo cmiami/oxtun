@@ -2874,6 +2874,65 @@
         }
       }
     },
+    "Add a DNS server that is reachable through the tunnel. Without one, names may not resolve while other connections are blocked.": {
+      "comment": "Tunnel editor. Warning in the Kill Switch section when all traffic goes through the tunnel and no DNS server is set.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge einen DNS-Server hinzu, der durch den Tunnel erreichbar ist. Ohne ihn werden Namen möglicherweise nicht aufgelöst, solange andere Verbindungen blockiert sind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un servidor DNS accesible a través del túnel. Sin él, es posible que los nombres no se resuelvan mientras las demás conexiones estén bloqueadas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrega un servidor DNS accesible a través del túnel. Sin él, es posible que los nombres no se resuelvan mientras las demás conexiones estén bloqueadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un serveur DNS accessible par le tunnel. Sans cela, les noms risquent de ne pas être résolus tant que les autres connexions sont bloquées."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネル経由で到達できるDNSサーバを追加してください。追加しないと、ほかの接続がブロックされている間、名前を解決できないことがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널을 통해 접근할 수 있는 DNS 서버를 추가하십시오. 추가하지 않으면 다른 연결이 차단되는 동안 이름이 확인되지 않을 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione um servidor DNS acessível pelo túnel. Sem ele, os nomes podem não ser resolvidos enquanto as outras conexões estiverem bloqueadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте DNS-сервер, доступный через туннель. Без него имена могут не разрешаться, пока другие соединения заблокированы."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请添加可通过隧道访问的DNS服务器。否则，在其他连接被阻止期间，可能无法解析名称。"
+          }
+        }
+      }
+    },
     "Add Peer": {
       "comment": "Tunnel editor. Button.",
       "localizations": {
@@ -3116,6 +3175,65 @@
         }
       }
     },
+    "All except those listed": {
+      "comment": "Tunnel editor. Choice for Wi-Fi networks: connect automatically on every network but the listed ones.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle außer den aufgelisteten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas excepto las de la lista"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas excepto las de la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous sauf ceux de la liste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにあるもの以外すべて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 네트워크를 제외한 모두"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas, exceto as listadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все, кроме указанных"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除所列网络外的所有网络"
+          }
+        }
+      }
+    },
     "All traffic": {
       "comment": "Tunnel editor. Choice for Routing: send everything through the tunnel.",
       "localizations": {
@@ -3230,6 +3348,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "在“系统设置”›“通用”›“登录项与扩展”中允许%@"
+          }
+        }
+      }
+    },
+    "Allow local network": {
+      "comment": "Tunnel editor. Toggle under “Block connections outside the tunnel”: printers and other devices on the local network stay reachable.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokales Netzwerk erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir la red local"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir la red local"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser le réseau local"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルネットワークを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 네트워크 허용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir rede local"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить локальную сеть"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许本地网络"
           }
         }
       }
@@ -3643,6 +3820,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "自动下载并安装更新"
+          }
+        }
+      }
+    },
+    "Block connections outside the tunnel": {
+      "comment": "Tunnel editor. Toggle in the Kill Switch section.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindungen außerhalb des Tunnels blockieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear las conexiones fuera del túnel"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear las conexiones fuera del túnel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquer les connexions en dehors du tunnel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネル外の接続をブロック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널 외부 연결 차단"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear conexões fora do túnel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокировать соединения вне туннеля"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阻止隧道外的连接"
           }
         }
       }
@@ -4115,6 +4351,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "连接%@"
+          }
+        }
+      }
+    },
+    "Connect only on these Wi-Fi networks": {
+      "comment": "Tunnel editor. Label of the list of the only Wi-Fi networks on which the tunnel connects automatically.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in diesen WLANs verbinden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar solo en estas redes Wi-Fi"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar solo en estas redes Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter uniquement sur ces réseaux Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のWi-Fiネットワークでのみ接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 Wi-Fi 네트워크에서만 연결"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar somente nestas redes Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключать только в этих сетях Wi-Fi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在这些Wi-Fi网络上连接"
           }
         }
       }
@@ -9133,6 +9428,65 @@
         }
       }
     },
+    "Kill Switch": {
+      "comment": "Tunnel editor. Section heading for blocking connections outside the tunnel.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キルスイッチ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "킬 스위치"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill Switch"
+          }
+        }
+      }
+    },
     "Last Handshake": {
       "comment": "Tunnel detail in the main window. Label above the time since the last handshake, such as “2 minutes ago”. A handshake is WireGuard’s key exchange. The label may wrap onto two lines.",
       "localizations": {
@@ -10673,6 +11027,65 @@
         }
       }
     },
+    "Nothing is blocked while the tunnel is off, including where On Demand keeps it off.": {
+      "comment": "Tunnel editor. Last line of the explanation in the Kill Switch section. “On Demand” is the section above.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange der Tunnel aus ist, wird nichts blockiert, auch nicht dort, wo „On Demand“ ihn ausgeschaltet lässt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se bloquea nada mientras el túnel está desactivado, tampoco donde la conexión bajo demanda lo mantiene desactivado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se bloquea nada mientras el túnel está desactivado, tampoco donde la conexión por solicitud lo mantiene desactivado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’est bloqué lorsque le tunnel est désactivé, y compris là où la connexion à la demande le laisse désactivé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネルがオフの間は、オンデマンドによってオフになっている場合も含め、何もブロックされません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온디맨드에 의해 꺼져 있는 경우를 포함하여 터널이 꺼져 있는 동안에는 아무것도 차단되지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada é bloqueado enquanto o túnel está desativado, inclusive onde a conexão sob demanda o mantém desativado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока туннель выключен, ничего не блокируется, в том числе там, где его отключает подключение по запросу."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道关闭时不会阻止任何连接，包括“按需连接”使其保持关闭的情况。"
+          }
+        }
+      }
+    },
     "OK": {
       "comment": "Button that dismisses an alert.",
       "localizations": {
@@ -10850,6 +11263,65 @@
         }
       }
     },
+    "On any other Wi-Fi network the tunnel is disconnected, even if you connect it yourself.": {
+      "comment": "Tunnel editor. Explanation under the list of the only Wi-Fi networks on which the tunnel connects.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In jedem anderen WLAN wird der Tunnel getrennt, auch wenn du ihn selbst verbindest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cualquier otra red Wi-Fi, el túnel se desconecta, aunque lo conectes manualmente."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cualquier otra red Wi-Fi, el túnel se desconecta, aunque lo conectes manualmente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur tout autre réseau Wi-Fi, le tunnel est déconnecté, même si vous le connectez vous-même."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのWi-Fiネットワークでは、手動で接続した場合でもトンネルは接続解除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 Wi-Fi 네트워크에서는 직접 연결하더라도 터널 연결이 해제됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em qualquer outra rede Wi-Fi, o túnel é desconectado, mesmo que você o conecte manualmente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В любой другой сети Wi-Fi туннель отключается, даже если Вы подключите его вручную."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何其他Wi-Fi网络上，隧道都会断开连接，即使是你手动连接的。"
+          }
+        }
+      }
+    },
     "On Demand": {
       "comment": "Tunnel editor. Section heading for connecting automatically.",
       "localizations": {
@@ -10905,6 +11377,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "按需连接"
+          }
+        }
+      }
+    },
+    "Only those listed": {
+      "comment": "Tunnel editor. Choice for Wi-Fi networks: connect automatically on the listed networks only.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die aufgelisteten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo las de la lista"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo las de la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement ceux de la liste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにあるもののみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 네트워크만"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente as listadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только указанные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅所列网络"
           }
         }
       }
@@ -11141,6 +11672,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "可选"
+          }
+        }
+      }
+    },
+    "Other connections are blocked while the tunnel is on, even when its peers do not answer.": {
+      "comment": "Tunnel editor. Explanation in the Kill Switch section for a tunnel that takes all traffic.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Verbindungen sind blockiert, solange der Tunnel aktiv ist, auch wenn seine Peers nicht antworten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las demás conexiones se bloquean mientras el túnel esté activado, aunque sus pares no respondan."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las demás conexiones se bloquean mientras el túnel esté activado, aunque sus pares no respondan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres connexions sont bloquées tant que le tunnel est activé, même lorsque ses pairs ne répondent pas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネルがオンの間は、ピアが応答しないときでもほかの接続はブロックされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널이 켜져 있는 동안에는 피어가 응답하지 않더라도 다른 연결이 차단됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As outras conexões ficam bloqueadas enquanto o túnel estiver ativado, mesmo que os peers não respondam."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие соединения блокируются, пока туннель включен, даже если его пиры не отвечают."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道打开期间会阻止其他连接，即使对等节点没有响应。"
           }
         }
       }
@@ -12622,6 +13212,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除对等节点%lld"
+          }
+        }
+      }
+    },
+    "Required by your organization.": {
+      "comment": "Tunnel editor. Shown under “Block connections outside the tunnel” when an administrator’s profile turns it on.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deiner Organisation vorgeschrieben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo exige tu organización."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu organización lo exige."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exigé par votre organisation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所属する組織/団体によって必須とされています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 조직에서 요구하는 설정입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exigido pela sua organização."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требуется Вашей организацией."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你所属机构要求启用。"
           }
         }
       }
@@ -14156,6 +14805,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "隧道连接期间，所有查询都将使用这些DNS服务器。添加搜索域可让它们仅用于这些域。"
+          }
+        }
+      }
+    },
+    "The listed subnets are never reached outside the tunnel while it is on. Other connections are not affected.": {
+      "comment": "Tunnel editor. Explanation in the Kill Switch section for a tunnel that takes only the listed subnets.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die genannten Teilnetze werden nie außerhalb des Tunnels angesprochen, solange er aktiv ist. Andere Verbindungen sind nicht betroffen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca se accede a las subredes indicadas fuera del túnel mientras esté activado. Las demás conexiones no se ven afectadas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca se accede a las subredes indicadas fuera del túnel mientras esté activado. Las demás conexiones no se ven afectadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sous-réseaux listés ne sont jamais joints en dehors du tunnel tant qu’il est activé. Les autres connexions ne sont pas affectées."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネルがオンの間、指定サブネットにトンネル外から到達することはありません。ほかの接続には影響しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널이 켜져 있는 동안에는 나열된 서브넷에 터널 외부로 접근하지 않습니다. 다른 연결은 영향을 받지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sub-redes listadas nunca são acessadas fora do túnel enquanto ele estiver ativado. As outras conexões não são afetadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока туннель включен, обращения к указанным подсетям никогда не идут вне его. Другие соединения не затрагиваются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道打开期间，绝不会在隧道外访问所列子网。其他连接不受影响。"
           }
         }
       }
@@ -17144,6 +17852,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "警告"
+          }
+        }
+      }
+    },
+    "Wi-Fi networks": {
+      "comment": "Tunnel editor. Label of the choice between “All except those listed” and “Only those listed”.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WLANs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseaux Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fiネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi 네트워크"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сети Wi-Fi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi网络"
+          }
+        }
+      }
+    },
+    "Wi-Fi networks to connect on": {
+      "comment": "Tunnel editor. Accessibility label of the same list.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WLANs, in denen verbunden wird"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi en las que conectar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi en las que conectar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseaux Wi-Fi sur lesquels se connecter"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続するWi-Fiネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결할 Wi-Fi 네트워크"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redes Wi-Fi em que o túnel se conecta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сети Wi-Fi, в которых туннель подключается"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要连接的Wi-Fi网络"
           }
         }
       }

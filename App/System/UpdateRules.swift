@@ -61,7 +61,12 @@ enum UpdateRules {
     /// Whether an update that was downloaded automatically is installed now, which relaunches the app
     /// and, when the extension changed, drops connected tunnels for a moment. It waits while a tunnel
     /// is up, and while a user who controls updates has a window open.
-    static func installsNow(mode: UpdateMode, tunnelActive: Bool, hasOpenWindow: Bool, pendingSince: Date, now: Date) -> Bool {
+    ///
+    /// A user's tunnel that blocks connections outside it is never dropped unasked, not even then: the
+    /// Mac would be unprotected for that moment. The menu bar menu offers the update meanwhile. A managed
+    /// user is offered nothing, so there the deadline stands.
+    static func installsNow(mode: UpdateMode, tunnelActive: Bool, blocking: Bool = false, hasOpenWindow: Bool, pendingSince: Date, now: Date) -> Bool {
+        if blocking, mode == .user { return false }
         if now.timeIntervalSince(pendingSince) >= longestDeferral { return true }
         if tunnelActive { return false }
         return mode == .managed || !hasOpenWindow

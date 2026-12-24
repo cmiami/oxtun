@@ -49,6 +49,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
         let text = loaded.wgQuick
         let name = loaded.name
+        let blocking = tunnelProtocol?.includeAllNetworks ?? false
+        Log.provider.info("blocking: includeAllNetworks \(blocking, privacy: .public), enforceRoutes \(tunnelProtocol?.enforceRoutes ?? false, privacy: .public), excludeLocalNetworks \(tunnelProtocol?.excludeLocalNetworks ?? false, privacy: .public)")
         // Known as soon as the tunnel starts; identifies our utun among any others.
         let interfaceName = virtualInterface?.name
 
@@ -65,7 +67,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             await previous?.stop(reason: "superseded")
             do {
                 try await Self.start(session, wgQuick: text, name: name, interfaceName: interfaceName, hooks: hooks,
-                                     events: events)
+                                     blocking: blocking, events: events)
                 done(nil)
                 await session.startWasReported()
             } catch {
@@ -82,8 +84,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     private static func start(_ session: TunnelSession, wgQuick: String, name: String, interfaceName: String?,
-                              hooks: ProviderHooks, events: EventLog) async throws {
-        let plan = try await session.prepare(wgQuick: wgQuick, name: name, hooks: hooks)
+                              hooks: ProviderHooks, blocking: Bool, events: EventLog) async throws {
+        let plan = try await session.prepare(wgQuick: wgQuick, name: name, hooks: hooks, blocking: blocking)
         try await hooks.applySettings(plan: plan)
 
         let scan = UtunDiscovery()

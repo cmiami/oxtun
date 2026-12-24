@@ -108,6 +108,10 @@ cat > "$OUT" <<PLIST
 				<string>$REQUIREMENT</string>
 				<key>ProviderType</key>
 				<string>packet-tunnel</string>
+				<key>EnforceRoutes</key>
+				<integer>1</integer>
+				<key>ExcludeLocalNetworks</key>
+				<integer>1</integer>
 				<key>OnDemandEnabled</key>
 				<integer>1</integer>
 				<key>OnDemandRules</key>

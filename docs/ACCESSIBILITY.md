@@ -38,8 +38,10 @@ identifier, label, title, value and frame.
   the accessibility tree while the sheet is open. Form continues through
   Group, Interface (private key and actions, public key and copy, addresses,
   DNS, MTU, port), each peer heading and remove action, peer keys, endpoint,
-  routing, allowed IPs and keepalive, then Add Peer and On Demand with its
-  conditional options. Tokens and remove buttons precede their input. Text
+  routing, allowed IPs and keepalive, then Add Peer, On Demand with its
+  conditional options, and Kill Switch: the block toggle, a note if an
+  administrator requires it, Allow local network while it is on, a DNS note if
+  one applies, then two lines of explanation. Notes are visible text, one stop each. Tokens and remove buttons precede their input. Text
   mode follows Name with the configuration text. Both modes end with issues,
   Cancel and Save.
 - **Diagnostics** — Heading, address inclusion and redaction note when

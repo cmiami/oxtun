@@ -133,6 +133,8 @@ final class Updates: NSObject {
     /// Whether a tunnel is up or coming up. Installing relaunches the app and can replace the
     /// extension, which leaves an always-on tunnel's traffic unprotected for a moment.
     @ObservationIgnored var tunnelActive: () -> Bool = { false }
+    /// Whether such a tunnel blocks connections outside it.
+    @ObservationIgnored var blockingActive: () -> Bool = { false }
     /// Whether the policy, read now, allows updates.
     @ObservationIgnored var allowedNow: () -> Bool = { false }
     /// An update Sparkle has downloaded and prepared; `install` installs it and relaunches.
@@ -141,7 +143,7 @@ final class Updates: NSObject {
 
     private func installWhenQuiet() {
         guard let pending = pendingInstall else { return }
-        guard UpdateRules.installsNow(mode: mode, tunnelActive: tunnelActive(), hasOpenWindow: hasOpenWindow,
+        guard UpdateRules.installsNow(mode: mode, tunnelActive: tunnelActive(), blocking: blockingActive(), hasOpenWindow: hasOpenWindow,
                                       pendingSince: pending.since, now: Date()) else {
             // Looked at again shortly; only while an update is waiting.
             if installTimer == nil {

@@ -435,10 +435,12 @@ public struct TunnelSummary: Sendable, Codable, Equatable, Identifiable {
     /// A peer has completed a handshake since the tunnel came up. Set for managed tunnels too,
     /// whose `runtime` withholds peer statistics.
     public var hasCompletedHandshake: Bool
+    /// Whether the tunnel is set to block connections outside it. Nil from an app that predates the setting.
+    public var blocksOutsideTunnel: Bool?
 
     public init(id: UUID, name: String, state: State, addresses: [IPCIDR] = [], routes: [IPCIDR] = [],
                 onDemand: Bool = false, runtime: TunnelRuntimeStatus? = nil, lastError: String? = nil,
-                hasCompletedHandshake: Bool = false) {
+                hasCompletedHandshake: Bool = false, blocksOutsideTunnel: Bool? = nil) {
         self.id = id
         self.name = name
         self.state = state
@@ -448,6 +450,7 @@ public struct TunnelSummary: Sendable, Codable, Equatable, Identifiable {
         self.runtime = runtime
         self.lastError = lastError
         self.hasCompletedHandshake = hasCompletedHandshake
+        self.blocksOutsideTunnel = blocksOutsideTunnel
     }
 }
 
@@ -474,6 +477,10 @@ public enum ManagedPolicyKey {
     /// installed without administrator credentials; it never asks a managed user for them.
     /// False turns the updater off so the administrator deploys versions.
     public static let allowUpdates = "AllowUpdates"
+    /// Bool, default false. True turns "Block connections outside the tunnel" on for every tunnel
+    /// the user created. Unlike the other keys it does not need `managed`: under management only a
+    /// profile's tunnels run, and those carry their own flags in the VPN payload.
+    public static let blockOutsideTunnel = "BlockOutsideTunnel"
 }
 
 /// Key inside the MDM VPN payload's `VendorConfig` dictionary holding the tunnel's
@@ -489,11 +496,14 @@ public struct ManagedPolicy: Sendable, Equatable {
     public var allowUserToggle: Bool
     /// Whether the app may check for and install its own updates.
     public var allowUpdates: Bool
+    /// Whether the user's own tunnels must block connections outside them.
+    public var requiresBlocking: Bool
 
-    public init(isManaged: Bool, allowUserToggle: Bool, allowUpdates: Bool) {
+    public init(isManaged: Bool, allowUserToggle: Bool, allowUpdates: Bool, requiresBlocking: Bool = false) {
         self.isManaged = isManaged
         self.allowUserToggle = allowUserToggle
         self.allowUpdates = allowUpdates
+        self.requiresBlocking = requiresBlocking
     }
 
     /// The default when no profile manages the app: the user owns their tunnels.

@@ -40,7 +40,10 @@ enum Diagnostics {
         if includeConfiguration {
             out += "On demand: \(tunnel.preferences.onDemand ? "yes" : "no")"
             // SSIDs can identify a location; report only how many there are.
-            out += ", trusted networks: \(tunnel.preferences.trustedSSIDs.count), Ethernet: \(tunnel.preferences.onDemandEthernet ? "yes" : "no")\n"
+            out += ", \(tunnel.preferences.onDemandOnlyListed ? "only on listed" : "trusted") networks: \(tunnel.preferences.trustedSSIDs.count), Ethernet: \(tunnel.preferences.onDemandEthernet ? "yes" : "no")\n"
+        }
+        if includeConfiguration {
+            out += "Block outside tunnel: \(tunnel.preferences.blockOutsideTunnel ? "yes" : "no"), allow local network: \(tunnel.preferences.allowLocalNetwork ? "yes" : "no")\n"
         }
         if includeConfiguration, let error = tunnel.lastError { out += "Last error: \(error)\n" }
 

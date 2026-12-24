@@ -126,6 +126,7 @@ enum Render {
         field("addresses", list(tunnel.addresses))
         field("routes", list(tunnel.routes))
         field("on demand", tunnel.onDemand ? "on" : "off")
+        if let blocks = tunnel.blocksOutsideTunnel { field("block outside", blocks ? "on" : "off") }
 
         guard let runtime = tunnel.runtime else { return lines.joined(separator: "\n") + "\n" }
         if let interface = runtime.interfaceName { field("interface", Terminal.printable(interface)) }

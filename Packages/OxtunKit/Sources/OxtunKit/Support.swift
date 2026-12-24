@@ -3,17 +3,26 @@ import Foundation
 /// Non-secret per-tunnel settings, stored by the app in UserDefaults.
 public struct TunnelPreferences: Codable, Equatable, Sendable {
     public var onDemand: Bool
-    /// On-demand disconnects on these Wi-Fi networks.
+    /// On-demand disconnects on these Wi-Fi networks, or with `onDemandOnlyListed` on all others.
     public var trustedSSIDs: [String]
+    /// Turns the list around: on Wi-Fi, on-demand connects only on the networks in `trustedSSIDs`.
+    public var onDemandOnlyListed: Bool
     /// Whether on-demand also applies on wired networks.
     public var onDemandEthernet: Bool
     public var group: String?
+    /// The kill switch: traffic meant for the tunnel never leaves outside it.
+    public var blockOutsideTunnel: Bool
+    /// With `blockOutsideTunnel`: hosts on the local network stay reachable directly.
+    public var allowLocalNetwork: Bool
 
     public init() {
         onDemand = false
         trustedSSIDs = []
+        onDemandOnlyListed = false
         onDemandEthernet = true
         group = nil
+        blockOutsideTunnel = false
+        allowLocalNetwork = true
     }
 
     // Missing keys fall back to defaults so preferences saved by an older build still load.
@@ -22,8 +31,11 @@ public struct TunnelPreferences: Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         onDemand = try container.decodeIfPresent(Bool.self, forKey: .onDemand) ?? onDemand
         trustedSSIDs = try container.decodeIfPresent([String].self, forKey: .trustedSSIDs) ?? trustedSSIDs
+        onDemandOnlyListed = try container.decodeIfPresent(Bool.self, forKey: .onDemandOnlyListed) ?? onDemandOnlyListed
         onDemandEthernet = try container.decodeIfPresent(Bool.self, forKey: .onDemandEthernet) ?? onDemandEthernet
         group = try container.decodeIfPresent(String.self, forKey: .group)
+        blockOutsideTunnel = try container.decodeIfPresent(Bool.self, forKey: .blockOutsideTunnel) ?? blockOutsideTunnel
+        allowLocalNetwork = try container.decodeIfPresent(Bool.self, forKey: .allowLocalNetwork) ?? allowLocalNetwork
     }
 }
 

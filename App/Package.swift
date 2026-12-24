@@ -9,7 +9,7 @@ let package = Package(
     dependencies: [.package(path: "../Packages/OxtunKit")],
     targets: [
         .target(name: "OxtunAppCore", dependencies: ["OxtunKit"], path: ".", exclude: ["Tests"], sources: [
-            "Store/RemovedTunnelSweep.swift", "Store/Tunnel.swift", "Store/TunnelBackend.swift", "Store/TunnelStore.swift", "Store/TunnelStore+Control.swift",
+            "Store/RemovedTunnelSweep.swift", "Store/Tunnel.swift", "Store/TunnelBackend.swift", "Store/TunnelStore.swift", "Store/TunnelStore+Control.swift", "Store/TunnelRules.swift",
             "System/AddressMask.swift", "System/Diagnostics.swift", "System/DisplayFormat.swift", "System/IssueText.swift", "System/LocalNetworks.swift",
             "System/ManagedPolicyReader.swift", "System/RouteTable.swift", "System/UpdateRules.swift",
             "Views/Editor/EditorModel.swift",

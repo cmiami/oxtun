@@ -53,6 +53,25 @@ import OxtunKit
         #expect(editor.peers[0].allowedIPs == ["0.0.0.0/0", "::/0", "10.0.0.0/8"])
     }
 
+    @Test func blockingAFullTunnelNeedsADNSServer() {
+        let full = editor("AllowedIPs = 0.0.0.0/0, ::/0\n")
+        #expect(full.blockingNeedsDNS)
+        full.dns = ["corp.example"]
+        #expect(full.blockingNeedsDNS)
+        full.dns = ["10.0.0.1"]
+        #expect(!full.blockingNeedsDNS)
+        #expect(!editor("AllowedIPs = 10.0.0.0/8\n").blockingNeedsDNS)
+    }
+
+    @Test func theEditorJudgesBlockingAsTheBackendDoes() {
+        #expect(editor("AllowedIPs = 0.0.0.0/0\n").blocksAllNetworks)
+        #expect(editor("AllowedIPs = 0.0.0.0/1, 128.0.0.0/1\n").blocksAllNetworks)
+        #expect(!editor("AllowedIPs = 10.0.0.0/8\n").blocksAllNetworks)
+        let unfinished = editor("AllowedIPs = 0.0.0.0/0, ::/0\n")
+        unfinished.privateKey = ""
+        #expect(unfinished.blocksAllNetworks)
+    }
+
     @Test func aDefaultRouteForOneFamilyIsNotAllTraffic() {
         #expect(!editor("AllowedIPs = 0.0.0.0/0\n").peers[0].routesEverything)
     }

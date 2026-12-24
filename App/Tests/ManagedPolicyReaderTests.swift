@@ -59,6 +59,15 @@ private func policy(_ values: [String: ForcedPreference]) -> ManagedPolicy {
         #expect(!policy([ManagedPolicyKey.managed: .bool(true), ManagedPolicyKey.allowUpdates: .invalid]).allowUpdates)
     }
 
+    @Test func blockingIsRequiredWithOrWithoutManagement() {
+        #expect(!policy([:]).requiresBlocking)
+        #expect(!policy([ManagedPolicyKey.blockOutsideTunnel: .bool(false)]).requiresBlocking)
+        let alone = policy([ManagedPolicyKey.blockOutsideTunnel: .bool(true)])
+        #expect(alone == ManagedPolicy(isManaged: false, allowUserToggle: true, allowUpdates: true, requiresBlocking: true))
+        #expect(policy([ManagedPolicyKey.blockOutsideTunnel: .invalid]).requiresBlocking)
+        #expect(policy([ManagedPolicyKey.managed: .bool(true), ManagedPolicyKey.blockOutsideTunnel: .bool(true)]).requiresBlocking)
+    }
+
     // Neither a value the user wrote nor a launch argument is forced, so the real source reports nothing.
     @Test func userWrittenValueIsIgnored() {
         let domain = "oxtun.policytest.\(UUID().uuidString)"
