@@ -152,7 +152,8 @@ final class EditorModel {
     }
 
     /// Blocking then cuts the Mac off from the network's own DNS servers too, unless they are local.
-    var blockingNeedsDNS: Bool { blocksAllNetworks && !dns.contains { IPCIDR($0) != nil } }
+    /// An encrypted resolver counts: a tunnel that blocks everything routes everything, the resolver included.
+    var blockingNeedsDNS: Bool { blocksAllNetworks && !encryptsDNS && !dns.contains { IPCIDR($0) != nil } }
 
     // MARK: Split tunnel helper
 

@@ -61,6 +61,9 @@ import OxtunKit
         full.dns = ["10.0.0.1"]
         #expect(!full.blockingNeedsDNS)
         #expect(!editor("AllowedIPs = 10.0.0.0/8\n").blockingNeedsDNS)
+        full.dns = []
+        full.encryptsDNS = true
+        #expect(!full.blockingNeedsDNS)
     }
 
     @Test func theEditorJudgesBlockingAsTheBackendDoes() {
