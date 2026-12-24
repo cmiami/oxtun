@@ -781,4 +781,17 @@ import OxtunKit
         #expect(gone.code == 1 && gone.err.contains("isn't running") && !gone.err.contains(".gone"))
     }
     #endif
+
+    @Test func checkValidatesDirectives() async throws {
+        func check(_ directive: String) async throws -> CLIResult {
+            let text = Fixtures.config().replacingOccurrences(of: "DNS = 192.0.2.1", with: directive)
+            return await oxtun("check", try Fixtures.write(text).path, socket: nil)
+        }
+        #expect(try await check("#Oxtun: EncryptedDNS = https://dns.quad9.net/dns-query, 9.9.9.9").code == 0)
+        let bad = try await check("#Oxtun: EncryptedDNS = http://secret1.example/q")
+        #expect(bad.code == 1)
+        #expect(bad.out.contains("EncryptedDNS is not an encrypted DNS server"))
+        #expect(!bad.out.contains("secret1"))
+        #expect(try await check("#Oxtun: EncryptDNS = https://dns.quad9.net/dns-query").code == 1)
+    }
 }

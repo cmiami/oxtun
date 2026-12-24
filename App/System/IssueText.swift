@@ -57,6 +57,16 @@ extension ConfigIssue {
             String(localized: "The tunnel address \(address.description) overlaps the network \(local.description) this Mac is on.")
         case .dnsAppliesToAllDomains:
             String(localized: "The DNS servers will be used for all lookups while the tunnel is up. Add search domains to use them only for those domains.")
+        case .encryptedDNSReplacesServers:
+            String(localized: "Encrypted DNS is used instead of this configuration\u{2019}s DNS servers. Names only those servers know will not be found.")
+        case .encryptedDNSWithoutAddresses:
+            String(localized: "The encrypted DNS server has no IP address listed, so its name may be looked up without encryption. Add its IP addresses after it.")
+        case .encryptedDNSOutsideTunnel:
+            String(localized: "The encrypted DNS server is not fully covered by Allowed IPs, so lookups may reach it outside the tunnel. They are still encrypted.")
+        case .matchDomainsWithoutDNS:
+            String(localized: "DNS is limited to some domains, but there is no DNS server. Add one or choose encrypted DNS.")
+        case .matchDomainsOnFullTunnel:
+            String(localized: "All traffic goes through the tunnel, but its DNS is limited to some domains. Other lookups may go to the network\u{2019}s own DNS servers, outside the tunnel and unencrypted.")
         case .ignoredKey(let key):
             String(localized: "\u{201C}\(key)\u{201D} is not a setting \(OxtunProduct.name) knows and is ignored.", comment: "Problem found in a tunnel\u{2019}s configuration; shown in the editor footer, the tunnel\u{2019}s notice and after an import. A setting name as written in the file, then the app\u{2019}s name.")
         case .repeatedKey(let key):
@@ -143,6 +153,18 @@ extension WgQuickError {
             String(localized: "\u{201C}\(value)\u{201D} is not a valid endpoint. Use host:port, for example vpn.example.com:51820.")
         case .invalidDNS(let value):
             String(localized: "\u{201C}\(value)\u{201D} is not a valid DNS server or search domain.")
+        case .invalidEncryptedDNS(let problem):
+            switch problem {
+            case .missing: String(localized: "\("EncryptedDNS") has no value.")
+            case .notAServer: String(localized: "This is not an encrypted DNS server. Use an https:// address, or tls:// and a host name.")
+            case .missingPath: String(localized: "The encrypted DNS address has no path. Add the one the provider gives, such as /dns-query.")
+            case .notAnAddress: String(localized: "Only the server\u{2019}s IP addresses can follow the encrypted DNS server.")
+            }
+        case .invalidMatchDomain(let value):
+            String(localized: "\u{201C}\(value)\u{201D} is not a domain. Use a form like corp.example.com; its subdomains are included.")
+        case .unknownDirective(let name):
+            String(localized: "\u{201C}\(name)\u{201D} is not an \(OxtunProduct.name) setting this version knows. Check its spelling or update the app.",
+                   comment: "Reason a configuration file could not be read; shown in the editor footer and when an import fails. A setting name as written after #Oxtun: in the file, then the app\u{2019}s name.")
         case .forbiddenCharacter:
             String(localized: "The configuration contains an invisible or control character. Remove it and try again.")
         case .other:

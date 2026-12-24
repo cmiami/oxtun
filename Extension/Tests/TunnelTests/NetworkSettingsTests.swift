@@ -54,4 +54,44 @@ import Testing
         #expect(split.dnsSettings?.matchDomains == [""])
         #expect(try build(address: "10.0.0.2/24", allowed: "0.0.0.0/0").dnsSettings == nil)
     }
+
+    @Test func dnsOverHTTPS() throws {
+        let dns = try #require(try build(address: "10.0.0.2/24", allowed: "0.0.0.0/0", dns: """
+            DNS = 10.9.0.1, search.example
+            #Oxtun: EncryptedDNS = https://dns.example.com/dns-query, 192.0.2.53
+            """).dnsSettings as? NEDNSOverHTTPSSettings)
+        #expect(dns.serverURL?.absoluteString == "https://dns.example.com/dns-query")
+        #expect(dns.servers == ["192.0.2.53"])
+        #expect(dns.searchDomains == ["search.example"])
+        #expect(dns.matchDomains == [""])
+        #expect(!dns.allowFailover)
+    }
+
+    @Test func dnsOverTLSForSomeDomains() throws {
+        let dns = try #require(try build(address: "10.0.0.2/24", allowed: "10.9.0.0/16", dns: """
+            #Oxtun: EncryptedDNS = tls://dns.example.com, 10.9.0.53
+            #Oxtun: DNSMatchDomains = corp.example.com
+            """).dnsSettings as? NEDNSOverTLSSettings)
+        #expect(dns.serverName == "dns.example.com")
+        #expect(dns.servers == ["10.9.0.53"])
+        #expect(dns.matchDomains == ["corp.example.com"])
+        #expect(dns.matchDomainsNoSearch)
+        #expect(!dns.allowFailover)
+    }
+
+    @Test func plainDNSForSomeDomains() throws {
+        let dns = try #require(try build(address: "10.0.0.2/24", allowed: "10.9.0.0/16",
+                                         dns: "DNS = 10.9.0.1\n#Oxtun: DNSMatchDomains = corp.example.com").dnsSettings)
+        #expect(dns.dnsProtocol == .cleartext)
+        #expect(dns.matchDomains == ["corp.example.com"])
+        #expect(dns.matchDomainsNoSearch)
+    }
+
+    /// A profile's text never passes through the app: the extension itself must refuse it.
+    @Test func aBrokenDirectiveStopsTheStart() async {
+        let harness = Harness()
+        await #expect(throws: TunnelError.self) {
+            _ = try await harness.prepare(Sample.config(interface: "#Oxtun: EncryptedDNS = dns.example.com"))
+        }
+    }
 }

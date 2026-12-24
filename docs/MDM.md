@@ -139,10 +139,47 @@ app applies to imported files. An error (for example a malformed key, no
 `Address`, no peer, an `MTU` outside 68–4064) makes the start fail with a
 message naming the line. Things Oxtun does not honour are accepted and
 ignored: `PreUp`/`PostUp`/`PreDown`/`PostDown` commands are never run,
-`Table = off` still installs routes, unknown keys are skipped. A profile's
+`Table = off` still installs routes, unknown keys are skipped. An unknown or
+malformed `#Oxtun:` line is an error. A profile's
 text is not shown to anyone, so these produce at most a warning in the
 tunnel's event list; check a configuration with `oxtun check <file>` before
 deploying it.
+
+### Encrypted DNS and split DNS
+
+Two settings that wg-quick does not have go into the same text, as comment
+lines in `[Interface]`. This tunnel uses Quad9 over HTTPS for every lookup:
+
+```
+[Interface]
+PrivateKey = REPLACE-WITH-THIS-DEVICE-PRIVATE-KEY
+Address = 198.51.100.2/32
+#Oxtun: EncryptedDNS = https://dns.quad9.net/dns-query, 9.9.9.9, 149.112.112.112
+```
+
+This one uses the company's DNS server for the company's domains only:
+
+```
+DNS = 198.51.100.53
+#Oxtun: DNSMatchDomains = corp.example.com, internal.example.com
+```
+
+- `EncryptedDNS` takes `https://host/path` or `tls://host`, then the server's
+  IP addresses. Always list the addresses: without them macOS may look up the
+  server's name with the network's own DNS. macOS may ask those
+  addresses for the server's name in plain DNS first, so a server that does
+  not answer that may not work.
+- It replaces the servers under `DNS`. Nothing falls back to plain DNS, so a
+  server that cannot be reached means no names resolve.
+- To send lookups through the tunnel, include the server's addresses in
+  `AllowedIPs`.
+- The marker is `#Oxtun:` with its colon. Without the colon the line is an
+  ordinary comment and has no effect.
+- A client certificate for the DNS server is not supported.
+- The server's address is as readable as the rest of the configuration (see
+  [Private keys](#private-keys)). Do not put a secret in it.
+
+[ARCHITECTURE.md](ARCHITECTURE.md#directives) has the exact rules.
 
 ### On demand
 

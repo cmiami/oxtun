@@ -146,15 +146,23 @@ public struct InterfaceConfig: Hashable, Sendable {
     public var dnsServers: [String]
     /// DNS search domains (the non-IP entries of wg-quick's `DNS =` line).
     public var dnsSearchDomains: [String]
+    /// Replaces `dnsServers` when set (the `EncryptedDNS` directive, see WgQuick.swift).
+    public var encryptedDNS: EncryptedDNS?
+    /// The only domains the tunnel's DNS answers for; empty leaves it to `networkPlan()`
+    /// (the `DNSMatchDomains` directive).
+    public var dnsMatchDomains: [String]
 
     public init(privateKey: WGKey, addresses: [IPCIDR] = [], listenPort: UInt16? = nil, mtu: UInt16? = nil,
-                dnsServers: [String] = [], dnsSearchDomains: [String] = []) {
+                dnsServers: [String] = [], dnsSearchDomains: [String] = [],
+                encryptedDNS: EncryptedDNS? = nil, dnsMatchDomains: [String] = []) {
         self.privateKey = privateKey
         self.addresses = addresses
         self.listenPort = listenPort
         self.mtu = mtu
         self.dnsServers = dnsServers
         self.dnsSearchDomains = dnsSearchDomains
+        self.encryptedDNS = encryptedDNS
+        self.dnsMatchDomains = dnsMatchDomains
     }
 }
 

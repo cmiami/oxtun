@@ -112,7 +112,7 @@ final class ProviderHooks: @unchecked Sendable {
     func applySettings(plan: NetworkPlan) async throws {
         guard let provider else { throw TunnelError.cancelled }
         let settings = NetworkSettings.build(plan: plan)
-        Log.provider.info("applying settings: \(plan.ipv4Routes.count, privacy: .public) IPv4 and \(plan.ipv6Routes.count, privacy: .public) IPv6 route(s), \(plan.dnsServers.count, privacy: .public) DNS server(s), match domains \(plan.dnsMatchDomains.count, privacy: .public), MTU \(plan.mtu, privacy: .public)")
+        Log.provider.info("applying settings: \(plan.ipv4Routes.count, privacy: .public) IPv4 and \(plan.ipv6Routes.count, privacy: .public) IPv6 route(s), \(plan.dnsServers.count, privacy: .public) DNS server(s), encrypted DNS \(plan.encryptedDNS != nil, privacy: .public), match domains \(plan.dnsMatchDomains.count, privacy: .public), MTU \(plan.mtu, privacy: .public)")
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             provider.setTunnelNetworkSettings(settings) { error in
                 if let error {

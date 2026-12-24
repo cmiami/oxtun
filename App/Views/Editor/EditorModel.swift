@@ -60,6 +60,12 @@ final class EditorModel {
     var privateKey = ""
     var addresses: [String] = []
     var dns: [String] = []
+    var encryptsDNS = false
+    /// Nil is a server of the user's own, in `customDNS`.
+    var dnsPreset = EncryptedDNS.presets.first
+    /// As the EncryptedDNS directive takes it: the server, then optionally its addresses.
+    var customDNS = ""
+    var dnsMatchDomains: [String] = []
     var listenPort = ""
     var mtu = ""
     var interfaceExtraLines: [String] = []
@@ -96,7 +102,7 @@ final class EditorModel {
     /// The name as it will be saved; spaces typed at either end are not part of it.
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Settings are named as `WgQuickSyntax.Line.key` folds them: "address", "publickey".
+    /// Settings are named as `WgQuickSyntax.Line.key` folds them: "address", "publickey", "#encrypteddns".
     enum Field: Hashable {
         case name, text, addPeer, interface(String), peer(Int, String)
     }
@@ -121,6 +127,7 @@ final class EditorModel {
             case _ where mode == .text: field = .text
             case .noAddress: field = .interface("address")
             case .mtuBelowIPv6Minimum, .mtuOutOfRange: field = .interface("mtu")
+            case .matchDomainsWithoutDNS: field = .interface("#dnsmatchdomains")
             case .noPeers: field = .addPeer
             case .duplicatePeerKey(let peer, _): field = .peer(peer, "publickey")
             case .peerEndpointPortZero(let peer): field = .peer(peer, "endpoint")
@@ -154,6 +161,7 @@ final class EditorModel {
     private func load(_ text: String) {
         rawText = text
         privateKey = ""; addresses = []; dns = []; listenPort = ""; mtu = ""
+        encryptsDNS = false; dnsPreset = EncryptedDNS.presets.first; customDNS = ""; dnsMatchDomains = []
         interfaceExtraLines = []; peers = []
         enum Section { case none, interface, peer }
         var section = Section.none
@@ -161,13 +169,22 @@ final class EditorModel {
             if case .section = line.kind, line.key == "interface" { section = .interface; continue }
             if case .section = line.kind, line.key == "peer" { section = .peer; peers.append(PeerDraft()); continue }
             var value = ""
-            if case .setting(_, let setting) = line.kind { value = setting }
+            switch line.kind {
+            case .setting(_, let setting), .directive(_, let setting): value = setting
+            case .blank, .section, .malformed: break
+            }
             // Comments, unknown settings and anything the parser rejects are written back as they are.
             if case .blank = line.kind, !line.text.contains("#") { continue }
             switch (section, line.key) {
             case (.interface, "privatekey"): privateKey = value
             case (.interface, "address"): addresses += WgQuickSyntax.listItems(value)
             case (.interface, "dns"): dns += WgQuickSyntax.listItems(value)
+            case (.interface, "#encrypteddns"):
+                encryptsDNS = true
+                let dns = try? EncryptedDNS(value)
+                dnsPreset = EncryptedDNS.presets.first { $0.dns == dns }
+                customDNS = dnsPreset == nil ? value : ""
+            case (.interface, "#dnsmatchdomains"): dnsMatchDomains += WgQuickSyntax.listItems(value)
             case (.interface, "listenport"): listenPort = value
             case (.interface, "mtu"): mtu = value
             case (.peer, "publickey"): peers[peers.count - 1].publicKey = value
@@ -189,6 +206,11 @@ final class EditorModel {
         if !clean(listenPort).isEmpty { lines.append("ListenPort = \(clean(listenPort))") }
         if !dns.isEmpty { lines.append("DNS = \(dns.joined(separator: ", "))") }
         if !clean(mtu).isEmpty { lines.append("MTU = \(clean(mtu))") }
+        // An empty custom server is written too: it is an error, never a silent return to plain DNS.
+        if encryptsDNS { lines.append(WgQuickSyntax.directive("EncryptedDNS", dnsPreset?.dns.text ?? clean(customDNS))) }
+        if !dnsMatchDomains.isEmpty {
+            lines.append(WgQuickSyntax.directive("DNSMatchDomains", dnsMatchDomains.joined(separator: ", ")))
+        }
         lines += interfaceExtraLines
         for peer in peers {
             lines += ["", "[Peer]", "PublicKey = \(clean(peer.publicKey))"]

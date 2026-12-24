@@ -9,6 +9,7 @@ A native macOS client for WireGuard tunnels.
 - **Recovery.** After sleep, a network change or a server address change, the tunnel opens a new socket, resolves the server's name again outside the tunnel, and handshakes again.
 - **Rust engine.** Packets are handled by [GotaTun](https://github.com/mullvad/gotatun), a Rust implementation of the WireGuard protocol, linked into the tunnel extension. Packets never pass through Swift.
 - **Configuration.** Import, drop or paste wg-quick `.conf` files, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
+- **Encrypted DNS and split DNS.** Choose Cloudflare, Quad9, Google or your own DNS over HTTPS or DNS over TLS server for a tunnel, with no fallback to plain DNS. Limit a tunnel's DNS to the domains you list.
 - **Managed deployment.** One MDM configuration profile installs the tunnels, approves the system extension and sets what people may do. See [docs/MDM.md](docs/MDM.md).
 - **Command line and Shortcuts.** The `oxtun` command and four Shortcuts actions: Connect Tunnel, Disconnect Tunnel, Toggle Tunnel and Get Tunnel Status.
 - **Updates.** Signed updates from oxtun.com through [Sparkle](https://sparkle-project.org).

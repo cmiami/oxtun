@@ -31,6 +31,15 @@ public struct ConfigIssue: Equatable, Sendable, Identifiable {
         case addressOverlapsLocalNetwork(address: IPCIDR, local: IPCIDR)
         /// Informational: DNS servers on a split tunnel without search domains.
         case dnsAppliesToAllDomains
+        /// Informational: the encrypted server replaces the DNS servers of the wg-quick text.
+        case encryptedDNSReplacesServers
+        /// The system has to look up the encrypted server's name, perhaps with the network's plain DNS.
+        case encryptedDNSWithoutAddresses
+        /// Informational: lookups can reach the encrypted server outside the tunnel.
+        case encryptedDNSOutsideTunnel
+        case matchDomainsWithoutDNS
+        /// Everything is routed through the tunnel, but DNS is limited to some domains.
+        case matchDomainsOnFullTunnel
 
         // Found while reading wg-quick text; see `WgQuickImport.notes`.
         case ignoredKey(key: String)
@@ -73,7 +82,7 @@ public struct ConfigIssue: Equatable, Sendable, Identifiable {
     /// True for notes that need no action. They carry `.warning` severity.
     public var isInformational: Bool {
         switch code {
-        case .dnsAppliesToAllDomains, .fwMarkIgnored, .saveConfigIgnored: return true
+        case .dnsAppliesToAllDomains, .encryptedDNSReplacesServers, .encryptedDNSOutsideTunnel, .fwMarkIgnored, .saveConfigIgnored: return true
         default: return false
         }
     }
@@ -208,9 +217,33 @@ extension TunnelConfig {
             }
         }
 
-        if !interface.dnsServers.isEmpty, !peers.isEmpty, !familyIsFullyRouted.values.contains(true), interface.dnsSearchDomains.isEmpty {
+        if !interface.dnsServers.isEmpty, !peers.isEmpty, !familyIsFullyRouted.values.contains(true), interface.dnsSearchDomains.isEmpty,
+           interface.encryptedDNS == nil, interface.dnsMatchDomains.isEmpty {
             add(.warning, "dns.all-domains", .dnsAppliesToAllDomains,
                 "DNS servers are set without search domains, so every DNS lookup goes to them while the tunnel is up, even though only some traffic is routed through it.")
+        }
+        if let encrypted = interface.encryptedDNS {
+            if !interface.dnsServers.isEmpty {
+                add(.warning, "dns.encrypted-replaces", .encryptedDNSReplacesServers,
+                    "EncryptedDNS is used instead of the servers under DNS, so names only those servers know will not resolve.")
+            }
+            if encrypted.addresses.isEmpty {
+                add(.warning, "dns.encrypted-no-address", .encryptedDNSWithoutAddresses,
+                    "EncryptedDNS lists no IP address for its server, so macOS may look up the server's name with the network's own DNS. Add its IP addresses after the server.")
+            } else if !peers.isEmpty, !networkPlan().dnsServers.allSatisfy(self.routes) {
+                // Judged by the addresses macOS is given, which leave out those the tunnel cannot carry.
+                add(.warning, "dns.encrypted-outside", .encryptedDNSOutsideTunnel,
+                    "The encrypted DNS server is not in AllowedIPs, so lookups may go to it outside the tunnel. They are still encrypted.")
+            }
+        }
+        if !interface.dnsMatchDomains.isEmpty {
+            if interface.dnsServers.isEmpty, interface.encryptedDNS == nil {
+                add(.error, "dns.match-without-dns", .matchDomainsWithoutDNS,
+                    "DNSMatchDomains is set, but there is no DNS server to use for those domains. Set DNS or EncryptedDNS.")
+            } else if familyIsFullyRouted.values.contains(true) {
+                add(.warning, "dns.match-full-tunnel", .matchDomainsOnFullTunnel,
+                    "All traffic is routed through the tunnel, but its DNS is limited to some domains. Other lookups may go to the network's own DNS servers, outside the tunnel and unencrypted.")
+            }
         }
 
         return issues

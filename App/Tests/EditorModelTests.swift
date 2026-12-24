@@ -56,4 +56,61 @@ import OxtunKit
     @Test func aDefaultRouteForOneFamilyIsNotAllTraffic() {
         #expect(!editor("AllowedIPs = 0.0.0.0/0\n").peers[0].routesEverything)
     }
+
+    // MARK: DNS
+
+    private func dnsEditor(_ lines: String) -> EditorModel {
+        let text = "[Interface]\nPrivateKey = \(key.base64)\nAddress = 10.0.0.2/32\n\(lines)\n[Peer]\nPublicKey = \(key.publicKey.base64)\nAllowedIPs = 10.0.0.0/8\n"
+        return EditorModel(request: EditorRequest(tunnelID: nil, name: "Office", wgQuick: text, preferences: TunnelPreferences()))
+    }
+
+    private func interface(_ editor: EditorModel) throws -> InterfaceConfig {
+        try TunnelConfig(wgQuick: editor.currentText, name: "Office").interface
+    }
+
+    @Test func turningEncryptionOnUsesDNSOverHTTPSAndKeepsTheServers() throws {
+        let editor = dnsEditor("DNS = 10.0.0.1")
+        #expect(!editor.encryptsDNS)
+        editor.encryptsDNS = true
+        let saved = try interface(editor)
+        #expect(saved.encryptedDNS == EncryptedDNS.presets[0].dns)
+        #expect(saved.dnsServers == ["10.0.0.1"])
+        editor.encryptsDNS = false
+        #expect(try interface(editor).encryptedDNS == nil)
+    }
+
+    @Test func directivesLoadIntoTheirFieldsOnce() throws {
+        let quad9 = try #require(EncryptedDNS.presets.first { $0.id == "quad9" })
+        let editor = dnsEditor("#Oxtun: EncryptedDNS = \(quad9.dns.text)\n#Oxtun: DNSMatchDomains = lan\n# mine")
+        #expect(editor.dnsPreset == quad9)
+        #expect(editor.dnsMatchDomains == ["lan"])
+        editor.dnsPreset = nil
+        editor.customDNS = "tls://dns.example.com, 192.0.2.53"
+        editor.dnsMatchDomains.append("corp.example.com")
+        #expect(editor.currentText.components(separatedBy: "#Oxtun:").count == 3)
+        #expect(editor.currentText.contains("# mine"))
+        #expect(try interface(editor).encryptedDNS?.server == .tls("dns.example.com"))
+        editor.mode = .text
+        editor.mode = .form
+        #expect(editor.dnsPreset == nil)
+        #expect(editor.customDNS == "tls://dns.example.com, 192.0.2.53")
+        #expect(editor.dnsMatchDomains == ["lan", "corp.example.com"])
+    }
+
+    @Test func dnsErrorsLandOnTheirField() {
+        let editor = dnsEditor("")
+        editor.encryptsDNS = true
+        editor.dnsPreset = nil
+        func errors() -> [EditorModel.Field: String] { editor.validate(localNetworks: [], conflict: nil).errors }
+        #expect(errors()[.interface("#encrypteddns")] != nil)
+        editor.customDNS = "dns.example.com"
+        #expect(errors()[.interface("#encrypteddns")] != nil)
+        editor.customDNS = "https://dns.example.com/dns-query"
+        #expect(errors().isEmpty)
+        editor.dnsMatchDomains = ["*.lan"]
+        #expect(errors()[.interface("#dnsmatchdomains")] != nil)
+        editor.dnsMatchDomains = ["lan"]
+        editor.encryptsDNS = false
+        #expect(errors()[.interface("#dnsmatchdomains")] != nil)
+    }
 }

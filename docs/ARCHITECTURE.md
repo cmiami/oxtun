@@ -150,6 +150,43 @@ than refusing the file:
 | A repeated key, a second `[Interface]` section, a zone on an `Address` | Warning: says which value is used. |
 | `FwMark`, `SaveConfig` | Informational note: ignored. |
 
+### Directives
+
+Settings that wg-quick has no key for travel in the configuration text itself,
+as comments in the `[Interface]` section:
+
+```
+#Oxtun: EncryptedDNS = https://dns.example.com/dns-query, 192.0.2.53
+#Oxtun: DNSMatchDomains = corp.example.com, lan
+```
+
+The text is the only thing that reaches the extension on every kind of start
+(start options, stored copy, `VendorConfig`), so a setting written there needs
+no other channel, and an administrator uses it the same way. wg-quick and
+`wg(8)` drop everything after `#`, so an exported file still works with them,
+without the setting. A real key would make them refuse the file. (A tool that
+rewrites the file, such as wg-quick with `SaveConfig = true`, loses comments.)
+
+| Rule | |
+| --- | --- |
+| Marker | `#Oxtun:` as the first thing on a line. Case, and spaces around the `#`, do not matter. After anything else on the line it is an ordinary comment. |
+| Content | `Name = value`, read like any other setting: names ignore ASCII case, lists split on commas and spaces, a second `#` starts a comment. |
+| Mistakes | An unknown name, a missing `=`, a bad value and a directive outside `[Interface]` are errors, not warnings. A skipped directive would weaken the tunnel without anyone noticing, also when an older version meets a newer directive. |
+| Secrets | A directive's value that can identify a user must stay out of messages and be hidden by `redactedWgQuickText`. |
+
+To add one: a name in `WgQuickParser.directives` with its case in
+`applyDirective`, a field in `InterfaceConfig`, a line in
+`TunnelConfig.text(key:encryptedDNS:)`, and a field in `EditorModel`. The
+editor keeps directives it has no field for. `WgQuickSyntax` reports them as
+`.directive`, with a `key` that starts with `#`.
+
+| Directive | Value |
+| --- | --- |
+| `EncryptedDNS` | One server, `https://host/path` (DNS over HTTPS) or `tls://host` (DNS over TLS, port 853), then optionally its IP addresses. A repeated directive keeps the last. |
+| `DNSMatchDomains` | The only domains the tunnel's DNS is used for, subdomains included. Applies to plain and encrypted DNS. Repeated directives add up. |
+
+### Rejected text
+
 Rejected as errors, with the line number:
 
 - a control, invisible or bidirectional-control character outside a comment
@@ -215,6 +252,38 @@ starting after a stop is stopped again.
   servers apply to all domains for a full tunnel and when there are no search
   domains, and to the search domains otherwise. A DNS server address with a
   zone (`fe80::53%en0`) is refused when the configuration is read.
+- `DNSMatchDomains` replaces those rules: DNS applies to exactly the listed
+  domains, which are not added to the search domains. With a full tunnel
+  Apple describes the tunnel's DNS as the default for every name, so what
+  happens to other names is up to macOS; validation warns.
+- `EncryptedDNS` replaces the servers under `DNS`, applies to all domains
+  unless `DNSMatchDomains` is set, and becomes `NEDNSOverHTTPSSettings` or
+  `NEDNSOverTLSSettings`. Search domains are kept.
+
+### Encrypted DNS
+
+- **Failure.** `allowFailover` is false: a lookup the server cannot answer
+  fails and is not repeated in plain text. The extension gets no report of such
+  failures, so the tunnel's health does not show them; the DNS test in
+  Diagnostics does.
+- **The server's own name.** A developer saw macOS 26.5.1 look up the name in
+  the URL with plain DNS at the listed addresses, port 53, before switching to
+  HTTPS, and an Apple engineer called that expected
+  (<https://developer.apple.com/forums/thread/835079>). It reveals which
+  resolver is used, not what is looked up. A server that does not answer port
+  53 there may therefore not work. Without listed addresses the network's own DNS may be
+  asked; validation warns.
+- **Route.** The routes decide: a server inside AllowedIPs is reached through
+  the tunnel, any other directly, still encrypted. When the tunnel can carry
+  some of the listed addresses, only those are given to macOS.
+- **Endpoint names** are still resolved outside the tunnel, with the network's
+  DNS during recovery. See [Endpoint resolution](#endpoint-resolution).
+- **Presets** are in `EncryptedDNS.swift` with their sources. In a file they
+  are ordinary values; there is no preset name to keep compatible.
+- **Encrypted Client Hello** is not a setting here. It is a TLS feature of each
+  app's connections, and Apple's switch for it is not available to apps.
+  Oblivious DNS over HTTPS has no counterpart in `NEDNSSettings`; the relays of
+  `NERelayManager` are a separate system configuration, not tunnel settings.
 
 ### Health
 
@@ -389,5 +458,6 @@ through `Redactor`, which replaces anything that looks like a key, before they
 are logged or stored. Engine log lines are limited to info level and above and
 to 40 lines per second. Events name peers by position and endpoint, not by
 public key. A diagnostics report contains the configuration with keys
+and the name of a custom encrypted DNS server
 redacted; for a tunnel installed by a profile it contains no configuration at
 all.
