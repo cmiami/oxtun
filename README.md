@@ -7,6 +7,7 @@ A native macOS client for WireGuard tunnels.
 - **Menu bar app and dashboard.** Connect and disconnect from the menu bar. The dashboard shows each tunnel's state, last handshake, data received and sent, and a live throughput graph.
 - **Health from handshakes.** A tunnel is shown as connected while its peers answer, and as stale when a peer that should be answering has not completed a handshake for 180 seconds.
 - **Recovery.** After sleep, a network change or a server address change, the tunnel opens a new socket, resolves the server's name again outside the tunnel, and handshakes again.
+- **Notifications.** When a tunnel fails, when its server stops answering and when it recovers. They carry the tunnel's name and nothing from its configuration, and can be turned off in Settings.
 - **Rust engine.** Packets are handled by [GotaTun](https://github.com/mullvad/gotatun), a Rust implementation of the WireGuard protocol, linked into the tunnel extension. Packets never pass through Swift.
 - **Configuration.** Import, drop or paste wg-quick `.conf` files, or write one in the editor. Configurations are stored in the Keychain. Connect on demand on Wi-Fi, optionally on Ethernet, except on Wi-Fi networks you list.
 - **Managed deployment.** One MDM configuration profile installs the tunnels, approves the system extension and sets what people may do. See [docs/MDM.md](docs/MDM.md).

@@ -121,6 +121,8 @@ final class TunnelLive {
     var hasCompletedHandshake = false
     /// The cumulative counters of the last sample, the baseline for the next rate.
     @ObservationIgnored var counters: (date: Date, rx: UInt64, tx: UInt64)?
+    /// The user was told that this session's tunnel went stale, and not yet that it recovered.
+    @ObservationIgnored var reportedStale = false
 
     /// Youngest handshake across peers.
     var handshakeAge: UInt64? {
@@ -136,6 +138,7 @@ final class TunnelLive {
         events = []
         hasCompletedHandshake = false
         counters = nil
+        reportedStale = false
     }
 }
 

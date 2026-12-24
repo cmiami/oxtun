@@ -31,6 +31,8 @@ final class TunnelStore {
     @ObservationIgnored private let policySource: any ManagedPreferenceSource
     /// Called after the policy changed and the tunnel list was reloaded for it.
     @ObservationIgnored var onPolicyChanged: (() -> Void)?
+    /// Called when a tunnel stops working, works again or fails.
+    @ObservationIgnored var onNotice: ((TunnelNotice, Tunnel) -> Void)?
 
     /// 15 minutes at one sample a second; bounds memory per tunnel.
     static let historyLength = 900
@@ -416,9 +418,17 @@ final class TunnelStore {
                 if reason != nil, current.lastError == nil {
                     announceStatus(current, String(localized: "Couldn\u{2019}t connect. Try again."))
                 }
+                if reason != nil { onNotice?(.failedToConnect, current) }
             }
         } else if state == .invalid || state == .disconnected {
             announceStatus(previous, state == .invalid ? String(localized: "Configuration unavailable") : DisplayHealth.off.label)
+            if state == .disconnected, previous.isUp || previous.state == .disconnecting {
+                Task {
+                    // Only the extension giving up leaves a reason; turning the tunnel off does not.
+                    guard await backend.startFailure(id: id) != nil, let current = tunnel(id), current.state == .disconnected else { return }
+                    onNotice?(.stopped, current)
+                }
+            }
         }
         tunnels[index].state = state
         // `.connecting` is not always observed (on-demand starts), so any change to up also begins a session.
@@ -525,6 +535,10 @@ final class TunnelStore {
             let tunnel = tunnels[index]
             if tunnel.health == .healthy || tunnel.health == .degraded {
                 announceStatus(tunnel, tunnel.statusText)
+            }
+            if let notice = TunnelNotice.after(status.health, reportedStale: live.reportedStale) {
+                live.reportedStale = notice == .stale
+                onNotice?(notice, tunnel)
             }
         }
     }

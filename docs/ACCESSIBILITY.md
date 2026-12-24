@@ -45,8 +45,9 @@ identifier, label, title, value and frame.
 - **Diagnostics** — Heading, address inclusion and redaction note when
   available, report, DNS test, Resolve, result, Copy Report, Save Report, Done.
 - **Settings** — General and About tabs. General contains Open at login,
-  any error, Show in Dock, available update options, then command line tool
-  status and install or copy actions. About contains version, acknowledgements,
+  any error, Show in Dock, the notification option with a button to System
+  Settings when macOS has notifications off, available update options, then
+  command line tool status and install or copy actions. About contains version, acknowledgements,
   GotaTun and Sparkle descriptions with source and license links, then trademark.
 
 ## Contrast

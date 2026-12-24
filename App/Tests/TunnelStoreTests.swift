@@ -13,6 +13,7 @@ private final class FakeBackend: TunnelBackend {
     var statusReply = ProviderResponse.ok
     var eventReplies: [ProviderResponse] = []
     var reconnectReplies: [ProviderResponse] = []
+    var failureReason: String?
     var holdsLoad = false
     var holdsPreparation = false
     private(set) var statusRequests = 0
@@ -45,7 +46,7 @@ private final class FakeBackend: TunnelBackend {
     func handOver(id: UUID, waitForSetup: Bool) async throws {}
     func stop(id: UUID) async throws {}
     func suspendUserTunnels() async { suspensions += 1 }
-    func startFailure(id: UUID) async -> String? { nil }
+    func startFailure(id: UUID) async -> String? { failureReason }
     func send(_ request: ProviderRequest, to id: UUID) async throws -> ProviderResponse {
         switch request {
         case .status:
@@ -184,6 +185,46 @@ private func untilHolding(_ backend: FakeBackend) async {
         await store.refresh(own.id)
         await store.refresh(own.id)
         #expect(store.live(own.id).events == [second])
+    }
+
+    @Test func aStaleTunnelIsReportedOnceAndSoIsItsRecovery() async {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        backend.statusReply = .status(status())
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        var notices: [TunnelNotice] = []
+        store.onNotice = { notice, _ in notices.append(notice) }
+        await store.ensureLoaded()
+        for health in [TunnelHealth.healthy, .stale, .stale, .healthy] {
+            var report = status()
+            report.health = health
+            backend.statusReply = .status(report)
+            await store.refresh(own.id)
+        }
+        #expect(notices == [.stale, .recovered])
+    }
+
+    @Test func onlyAnEndWithAReasonIsReported() async throws {
+        let backend = FakeBackend()
+        let own = record("Own", state: .connected)
+        backend.records = [own]
+        let store = TunnelStore(backend: backend, policySource: TestPolicy())
+        var notices: [TunnelNotice] = []
+        store.onNotice = { notice, _ in notices.append(notice) }
+        await store.ensureLoaded()
+        // Turned off by the user, then ended by the extension while up, then while connecting.
+        backend.onStateChange?(own.id, .disconnecting)
+        backend.onStateChange?(own.id, .disconnected)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(notices.isEmpty)
+        backend.failureReason = "reason"
+        for state in [TunnelSummary.State.connected, .disconnecting, .disconnected] { backend.onStateChange?(own.id, state) }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(notices == [.stopped])
+        for state in [TunnelSummary.State.connecting, .disconnected] { backend.onStateChange?(own.id, state) }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(notices == [.stopped, .failedToConnect])
     }
 
     @Test func theFirstWindowStartsTheFastPollingAtOnce() async throws {

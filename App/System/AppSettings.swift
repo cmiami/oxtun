@@ -9,17 +9,21 @@ import OxtunKit
 final class AppSettings {
     private enum Key {
         static let showInDock = "showInDock"
+        static let notifications = "notifications"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
 
     var showInDock: Bool { didSet { defaults.set(showInDock, forKey: Key.showInDock); applyActivationPolicy() } }
+    /// Notify when a tunnel stops working, recovers or fails. On unless turned off.
+    var notifications: Bool { didSet { defaults.set(notifications, forKey: Key.notifications) } }
     private(set) var launchAtLogin = false
     var launchAtLoginError: String?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         showInDock = defaults.bool(forKey: Key.showInDock)
+        notifications = defaults.object(forKey: Key.notifications) as? Bool ?? true
         refreshLaunchAtLogin()
     }
 
